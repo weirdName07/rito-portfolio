@@ -162,52 +162,6 @@ body {
     }
   }
 
-  #terminal {
-    @apply w-xl absolute top-32 left-1/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
-
-    h2 {
-      @apply font-bold text-sm text-center w-full;
-    }
-
-    .techstack {
-      @apply text-sm font-roboto p-5;
-
-      .label {
-        @apply flex items-center ms-10 mt-7;
-      }
-
-      .content {
-        @apply py-5 my-5 border-y border-dashed space-y-1;
-
-        li {
-          .check {
-            @apply text-[#00A154] w-5;
-          }
-
-          h3 {
-            @apply font-semibold text-[#00A154] w-32 ms-5;
-          }
-
-          ul {
-            @apply flex items-center gap-3;
-          }
-        }
-      }
-
-      .footnote {
-        @apply text-[#00A154] space-y-1;
-
-        p {
-          @apply flex items-center;
-
-          svg {
-            @apply w-5 me-5;
-          }
-        }
-      }
-    }
-  }
-
   #contact {
     @apply max-w-2xl absolute top-60 left-5/12 bg-white shadow-2xl drop-shadow-2xl rounded-xl overflow-hidden;
 
@@ -319,7 +273,7 @@ body {
   }
 
   #finder {
-    @apply absolute w-3xl left-40 top-20 shadow-2xl drop-shadow-2xl overflow-hidden rounded-xl;
+    @apply absolute w-[min(48rem,94vw)] left-[max(3vw,calc(50vw-24rem))] top-20 shadow-2xl drop-shadow-2xl overflow-hidden rounded-xl;
 
     .sidebar {
       @apply w-48 bg-gray-50 border-r border-gray-200 flex flex-col p-5 space-y-3;
@@ -346,17 +300,13 @@ body {
     }
 
     .content {
-      @apply flex-1 p-8 bg-white max-w-2xl relative;
+      @apply flex-1 overflow-y-auto grid grid-cols-3 content-start gap-3 p-5 max-md:grid-cols-2;
 
-      li {
-        @apply absolute flex flex-col items-center gap-3 h-40 w-36;
+      button {
+        @apply w-full flex flex-col items-center gap-2 rounded-lg p-2 hover:bg-gray-100 cursor-pointer text-sm text-center;
 
         img {
-          @apply object-contain object-center size-16 relative group-hover:scale-105 mb-2;
-        }
-
-        p {
-          @apply text-sm text-center font-medium w-full break-words leading-tight;
+          @apply size-16 object-contain;
         }
       }
     }

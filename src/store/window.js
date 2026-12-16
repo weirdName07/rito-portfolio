@@ -37,7 +37,12 @@ const useWindowStore = create(
         })),
         {
             name: 'macos-portfolio-window-store',
-            partialize: (state) => ({ windows: state.windows, nextZIndex: state.nextZIndex }),
+            version: 1,
+            migrate: () => ({}),
+            partialize: ({ windows, nextZIndex }) => ({
+                windows: { ...windows, txtfile: WINDOW_CONFIG.txtfile, imgfile: WINDOW_CONFIG.imgfile },
+                nextZIndex,
+            }),
         },
     ),
 );
