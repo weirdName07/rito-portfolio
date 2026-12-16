@@ -10,11 +10,9 @@ pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/b
 
 const Resume = () => {
   const [numPages, setNumPages] = useState(null);
-  const [pageNumber, setPageNumber] = useState(1);
 
   const onDocumentLoadSuccess = ({ numPages }) => {
     setNumPages(numPages);
-    setPageNumber(1);
   };
 
   return (
@@ -50,26 +48,6 @@ const Resume = () => {
         </Document>
       </div>
 
-      {/* If you ever want page controls */}
-      {/* {numPages && (
-        <div className="resume-pagination">
-          <button
-            onClick={() => setPageNumber(p => Math.max(1, p - 1))}
-            disabled={pageNumber <= 1}
-          >
-            Prev
-          </button>
-          <span>
-            Page {pageNumber} of {numPages}
-          </span>
-          <button
-            onClick={() => setPageNumber(p => Math.min(numPages, p + 1))}
-            disabled={pageNumber >= numPages}
-          >
-            Next
-          </button>
-        </div>
-      )} */}
     </>
   );
 };

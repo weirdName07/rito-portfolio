@@ -71,7 +71,7 @@ const Safari = () => {
         setInput(final);
         return;
       }
-    } catch (e) {
+    } catch {
       // ignore URL parse errors
     }
 
