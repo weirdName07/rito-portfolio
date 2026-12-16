@@ -33,17 +33,22 @@ const Resume = () => {
         </a>
       </div>
 
-      <Document
-        file="files/resume.pdf"
-        className="resume-document"
-        onLoadSuccess={onDocumentLoadSuccess}
-      >
-        <Page
-          pageNumber={pageNumber}
-          renderTextLayer
-          renderAnnotationLayer
-        />
-      </Document>
+      <div className="resume-container">
+        <Document
+          file="files/resume.pdf"
+          className="resume-document"
+          onLoadSuccess={onDocumentLoadSuccess}
+        >
+          {Array.from(new Array(numPages), (el, index) => (
+            <Page
+              key={`page_${index + 1}`}
+              pageNumber={index + 1}
+              renderTextLayer
+              renderAnnotationLayer
+            />
+          ))}
+        </Document>
+      </div>
 
       {/* If you ever want page controls */}
       {/* {numPages && (

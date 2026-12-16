@@ -1,38 +1,45 @@
 import dayjs from "dayjs";
+import { useEffect, useState } from "react";
 import { navIcons, navLinks } from "#constants";
 import useWindowStore from "#store/window";
 
 const Navbar = () => {
-  const {openWindow} = useWindowStore();
+    const { openWindow } = useWindowStore();
+    const [now, setNow] = useState(dayjs());
 
-  return (
-    <nav>
-        <div>
-            <img src="/images/logo.svg" alt="Apple Icon" />
-            <p className="font-bold">Rito's Portfolio</p>
+    useEffect(() => {
+        const id = setInterval(() => setNow(dayjs()), 1000);
+        return () => clearInterval(id);
+    }, []);
 
-            <ul>
-                {navLinks.map(({id, name, type}) => (
-                    <li key={id} onClick={() => openWindow(type)}>
-                        <p>{name}</p>
-                    </li>
-                ))}
-            </ul>
-        </div>
+    return (
+        <nav>
+            <div>
+                <img src="/images/logo.svg" alt="Apple Icon" />
+                <p className="font-bold">Rito's Portfolio</p>
 
-        <div>
-            <ul>
-                {navIcons.map(({id, img}) =>(
-                    <li key={id}>
-                        <img src={img} className="icon-hover" alt={`icon-${id}`} />
-                    </li>
-                ))}
-            </ul>
+                <ul>
+                    {navLinks.map(({id, name, type}) => (
+                        <li key={id} onClick={() => openWindow(type)}>
+                            <p>{name}</p>
+                        </li>
+                    ))}
+                </ul>
+            </div>
 
-            <time>{dayjs().format('ddd MMM D h:mm A')}</time>
-        </div>
-    </nav>
-  );
+            <div>
+                <ul>
+                    {navIcons.map(({id, img}) =>(
+                        <li key={id}>
+                            <img src={img} className="icon-hover" alt={`icon-${id}`} />
+                        </li>
+                    ))}
+                </ul>
+
+                <time>{now.format("ddd MMM D h:mm A")}</time>
+            </div>
+        </nav>
+    );
 };
 
 export default Navbar;

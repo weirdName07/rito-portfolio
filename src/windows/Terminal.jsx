@@ -23,14 +23,13 @@ const Terminal = () => {
 
     <ul className="content">
         {techStack.map(({ category, items }) => (
-            <li key={category} className = "flex items-center">
+            <li key={category} className = "flex items-start gap-4 py-2">
                 <Check className="check" size={20} />
-                <h3>{category}</h3>
-                <ul>
+                <h3 className="font-semibold text-[#00A154] w-40">{category}</h3>
+                <ul className="flex flex-wrap gap-2 text-sm">
                     {items.map((item, i) => (
-                        <li key={i}>
-                            {item}
-                            {i<items.length-1 ? ",":""}
+                        <li key={i} className="inline-block">
+                            {item}{i<items.length-1 ? "," : ""}
                         </li>
                     ))}
                 </ul>
