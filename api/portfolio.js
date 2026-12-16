@@ -1,0 +1,46 @@
+import { locations } from "../server/portfolio.js";
+import { runCommand, welcome } from "../server/terminal.js";
+
+const MAX_BYTES = 2048;
+const json = (data, status = 200, headers = {}) =>
+  Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
+
+export default {
+  async fetch(request) {
+    if (request.method === "GET") {
+      const view = new URL(request.url).searchParams.get("view");
+      if (view === "finder") return json({ locations });
+      if (view === "terminal") return json(welcome());
+      return json({ error: "Unknown portfolio view" }, 400);
+    }
+    if (request.method !== "POST") {
+      return json({ error: "Method not allowed" }, 405, { Allow: "GET, POST" });
+    }
+    if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
+      return json({ error: "Expected JSON" }, 415);
+    }
+    const tooLarge = () => json({ error: "Request too large" }, 413);
+    if (Number(request.headers.get("content-length")) > MAX_BYTES) return tooLarge();
+
+    let body;
+    try {
+      const bytes = new Uint8Array(MAX_BYTES);
+      let length = 0;
+      for await (const chunk of request.body) {
+        if (length + chunk.length > MAX_BYTES) return tooLarge();
+        bytes.set(chunk, length);
+        length += chunk.length;
+      }
+      body = JSON.parse(new TextDecoder().decode(bytes.subarray(0, length)));
+    } catch {
+      return json({ error: "Invalid JSON" }, 400);
+    }
+
+    const { command, cwd = "/" } = body ?? {};
+    if (typeof command !== "string" || !command.trim() || command.length > 256 ||
+        typeof cwd !== "string" || cwd.length > 128 || /[\p{Cc}]/u.test(command + cwd)) {
+      return json({ error: "Expected a single command of up to 256 characters" }, 400);
+    }
+    return json(runCommand(command, cwd));
+  },
+};
