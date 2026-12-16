@@ -47,7 +47,6 @@
   .failure { color: #ffa69e; }
   form { display: flex; }
   input { flex: 1; min-width: 0; outline: none; caret-color: #76ebc1; }
-  input:focus-visible { box-shadow: inset 0 -1px #76ebc144; }
   input::placeholder { color: #9ba3bb; }
   footer {
     display: flex;
