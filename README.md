@@ -1,16 +1,53 @@
-# React + Vite
+# Rito’s portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React desktop with draggable windows, a Finder view of Rito’s work, and a read-only terminal. Vite serves the frontend. A Vercel Function serves the portfolio content and resolves commands.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node.js 24 and npm. No database or credentials are required.
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Open Terminal from the Dock. Try these commands in order.
 
-## Expanding the ESLint configuration
+```sh
+ls -la
+cd projects
+ls
+cat enterprise-rag-web-application.txt
+cat ../about.txt
+help
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Tab completes names. Up and down recall previous commands. Ctrl+L clears the screen and Ctrl+C cancels a pending request. The last 100 entries stay in memory until you close Terminal. Use `resume` to open the PDF viewer.
+
+## Content and API
+
+Edit public content in [server/portfolio.js](server/portfolio.js). Project filenames come from project titles. Each project needs a unique slug and a text summary. The public images and PDF are static files in `public/`.
+
+- `GET /api/portfolio?view=finder` returns the Finder tree.
+- `GET /api/portfolio?view=terminal` returns skills and completion choices.
+- `POST /api/portfolio` accepts JSON such as `{"command":"ls -la","cwd":"/projects"}`. A successful request returns a directory and either output or a command error. Malformed requests return 4xx.
+
+The command interpreter only sees the published documents. It never invokes a system shell. `sudo` always returns a guest permission error. The browser handles display, history, clearing and closing. Each request includes its own working directory, so separate visits need no shared session store. Keep secrets out of the content file and avoid logging command bodies.
+
+Vite development and preview use the same handler as Vercel via [server/vite-api.js](server/vite-api.js). Serving only the static `dist` directory omits the API.
+
+## Verification and delivery
+
+```sh
+npm run check
+npx playwright install chromium
+npm run test:e2e
+```
+
+The first command runs ESLint, Node tests and a production build. Playwright starts a preview of that build on port 4182. To use installed Chrome instead of downloading Chromium, set `PLAYWRIGHT_CHANNEL=chrome` in your environment.
+
+Work on a feature branch and review changes against `main`. GitHub Actions runs the checks and browser tests for pushes and pull requests. Review dependency changes with `npm audit` and verify the preview before merging.
+
+For deployment, import this repository into Vercel with the repository root as the project root, Vite as the framework, Node 24 and `main` as the production branch. [vercel.json](vercel.json) runs `npm run check` during builds. Browser tests run separately on GitHub. Require the `verify` check in GitHub branch rules to enforce it before merging. Test `ls`, a project summary and the résumé on the branch preview. To roll back, revert the introducing commit on a branch and run the same checks.
+
+See [the initial review](docs/review.md) for outstanding desktop issues.
