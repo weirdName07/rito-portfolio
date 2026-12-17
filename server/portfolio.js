@@ -78,7 +78,7 @@ const ABOUT_LOCATION = {
       fileType: "txt",
       subtitle: "Ritosuvra Ray · Data Analyst",
       image: profile.image,
-      description: [profile.bio, ...profile.timeline.map(item => item.where + " · " + item.when + "\n" + item.detail)],
+      description: [profile.bio, profile.story, ...profile.timeline.map(item => item.where + " · " + item.when + "\n" + item.detail)],
     },
   ],
 };
@@ -107,7 +107,13 @@ const TRASH_LOCATION = {
   name: "Trash",
   icon: "/icons/trash.svg",
   kind: "folder",
-  children: [],
+  children: [
+    ["final_FINAL_v17.txt", "Replaced by final_FINAL_v17_use_this_one.txt. Last modified four minutes ago."],
+    ["meeting-notes.txt", "We agreed the meeting could’ve been an email. Follow-up meeting scheduled for Monday."],
+    ["perfect-model.txt", "100% accuracy on the first run. Turns out I’d left the answer in the training data."],
+  ].map(([name, joke], i) => ({
+    id: i + 1, name, kind: "file", fileType: "txt", icon: "/images/txt.png", description: [joke],
+  })),
 };
 
 export const locations = {

@@ -13,7 +13,7 @@ function Note() {
           setDraft(event.target.value);
           sessionStorage.setItem("rito-note", event.target.value);
         }} />
-      <small>Saved in this tab only</small>
+      <small>{/^hello,? world[!.]?$/i.test(draft.trim()) ? "Hello, Rito. We’ve been trying to reach you about your dataset’s extended warranty." : "Saved in this tab only"}</small>
     </>
   );
 }

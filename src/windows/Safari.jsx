@@ -33,7 +33,7 @@ function StartPage({ visit, content }) {
 }
 
 const blank = id => ({ id, pages: [""], index: 0 });
-const label = tab => tab.pages[tab.index] ? new URL(tab.pages[tab.index]).hostname : "Start Page";
+const label = tab => tab.pages[tab.index] ? (new URL(tab.pages[tab.index]).hostname || "About Rito") : "Start Page";
 
 function Safari() {
   const [tabs, setTabs] = useState([blank(1)]);
@@ -56,7 +56,7 @@ function Safari() {
     select(item);
   }
   function visit(value) {
-    const target = resolveAddress(value);
+    const target = value.trim().toLowerCase() === "about:rito" ? "about:rito" : resolveAddress(value);
     if (target === null) return setError(true);
     const pages = [...tab.pages.slice(0, tab.index + 1), target];
     replace({ ...tab, pages, index: pages.length - 1 });
@@ -101,7 +101,7 @@ function Safari() {
       </div>
       {error && <p role="alert" className="p-3">Enter a valid HTTP or HTTPS address.</p>}
       {!view.data ? <Loading {...view} /> : !url ? <StartPage visit={visit} content={view.data} /> :
-        <SitePreview key={url} url={url} content={view.data} />}
+        url === "about:rito" ? <article className="article-preview scroll-pane"><small>Internal report · 3 AM</small><h3>One more query.</h3><p>Queries run since “one more query” — 47.</p><p>Root cause — a trailing space.</p><p>Recommendation — go to bed.</p></article> : <SitePreview key={url} url={url} content={view.data} />}
     </>
   );
 }

@@ -80,7 +80,9 @@ export function runCommand(line, cwd = "/") {
     case "coffee": return ok("       (  )\n        )(\n      ┌────┐_\n      │    │ )\n      └────┘\n  One coffee for the curious analyst.");
     case "date": return ok(new Date().toUTCString());
     case "echo": return ok(args.join(" "));
-    case "sudo": return fail("guest is not in the sudoers file. This portfolio is read-only.");
+    case "sudo":
+      if (args.join(" ") === "coffee") return ok("Permission granted. Double espresso deployed to production. ☕☕");
+      return fail("guest is not in the sudoers file. This portfolio is read-only.");
     case "skills": return ok(skills);
     case "about": return ok(files.get("/about.txt"));
     case "contact": return ok(contact);

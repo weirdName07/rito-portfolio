@@ -144,3 +144,6 @@
 #note textarea { resize: none; flex: 1; min-height: 0; outline: none; padding: 18px; line-height: 1.6; }
 #note small { padding: 8px 18px; color: #655226; }
 .viewer { touch-action: pan-y; }
+
+.linkedin-brand { position: absolute; right: 22px; top: 18px; font-weight: 650; color: white; letter-spacing: -.04em; font-size: 19px; }
+.linkedin-preview { position: relative; }

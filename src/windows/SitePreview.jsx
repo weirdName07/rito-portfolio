@@ -43,15 +43,18 @@ export default function SitePreview({ url, content }) {
         alt={atlas ? "ATLAS market dashboard" : profile.name + " on GitHub"} />
     </a>;
   } else if (social?.text === "LinkedIn") {
-    kind = "LinkedIn profile";
+    kind = "LinkedIn preview";
     body = <article className="linkedin-preview">
+      <span className="linkedin-brand">LinkedIn</span>
       <img src={profile.image} alt="" />
       <h3>{profile.name}</h3>
-      <strong>{profile.role}</strong>
-      <p>{profile.bio}</p>
+      <strong>{profile.role}</strong><p>{profile.location}</p>
+      <p>{profile.bio}</p><p>{profile.story}</p>
       <hr />
       <strong>{profile.timeline[0].title} · {profile.timeline[0].where}</strong>
       <p>{profile.timeline[0].when}</p>
+      <p>{profile.timeline[1].where}</p>
+      <a className="inline-link" href={social.link} target="_blank" rel="noopener noreferrer">View on LinkedIn ↗</a>
     </article>;
   } else if (matches(article.link) || matches(article.canonical)) {
     kind = "Substack article";

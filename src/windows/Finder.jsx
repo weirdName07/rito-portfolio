@@ -18,7 +18,7 @@ function Folders({ locations, studies }) {
   const current = [...favorites, ...projects].find(item => keyOf(item) === activeKey) || locations.work;
   const study = !current.type && studies[current.id];
   const results = query.trim() ? [...projects, ...locations.about.children, ...locations.resume.children]
-    .filter(item => item.name.toLowerCase().includes(query.toLowerCase().trim())) : current.children;
+    .filter(item => item.name.replace("SENT1NEL", "SENT1NEL Sentinel").toLowerCase().includes(query.toLowerCase().trim())) : current.children;
 
   function openItem(item) {
     setQuery("");
@@ -66,7 +66,7 @@ function Folders({ locations, studies }) {
                 </button>
               </li>
             ))}
-            {!results.length && <li className="col-span-full">{query ? "No matches" : "Folder is empty"}</li>}
+            {!results.length && <li className="col-span-full">{query.trim() === "404" ? "404 • The file you’re looking for was last seen in Downloads." : query ? "No matches" : "Folder is empty"}</li>}
           </ul>
           {study && !query && <article className="study">
             <small>{study.date}</small>
@@ -74,6 +74,7 @@ function Folders({ locations, studies }) {
             <p>{study.goal}</p>
             <ol aria-label="Analysis workflow">{study.flow.map(step => <li key={step}>{step}</li>)}</ol>
             <p>{study.decision}</p>
+            {study.demo && <a className="inline-link mr-4" href={study.demo} target="_blank" rel="noreferrer">Open {study.name} ↗</a>}
             {study.repo && <a className="inline-link" href={study.repo} target="_blank" rel="noreferrer">View source on GitHub ↗</a>}
           </article>}
         </div>
@@ -84,10 +85,11 @@ function Folders({ locations, studies }) {
 
 function Finder() {
   const view = usePortfolio("finder");
+  const key = useLocationStore(state => state.activeKey);
   return (
     <>
       <div className="window-header"><WindowControls target="finder" /><h2>Finder</h2></div>
-      {view.data ? <Folders {...view.data} /> : <Loading {...view} />}
+      {view.data ? <Folders key={key} {...view.data} /> : <Loading {...view} />}
     </>
   );
 }

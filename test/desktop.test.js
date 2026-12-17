@@ -47,3 +47,10 @@ test("social links use the production origin and omit an unknown canonical URL",
   assert.ok(tags.some(t => t.attrs.content === "https://portfolio.example/images/analyst-preview.jpg"));
   assert.ok(siteTags().every(t => t.tag !== "link"));
 });
+
+test("sudo coffee stays a guest command", async () => {
+  const response = await api.fetch(new Request("https://example.org/api/portfolio", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ command: "sudo coffee" }),
+  }));
+  assert.match((await response.json()).output, /espresso/);
+});
