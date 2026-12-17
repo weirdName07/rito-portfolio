@@ -12,7 +12,7 @@
 
 ## Hosting checks
 
-Check that the build excludes private MP3s and that the production music catalog matches the approved sources. Verify the PDF redactions on the deployed preview.
+Check that the build contains only the five catalog MP3s. Verify the music API returns five tracks, each supports byte ranges, and playback starts only on request. Verify the PDF redactions on the deployed preview.
 
 Use a Vercel branch preview to test the real function and asset routes. Request `/api/portfolio?view=finder`, run a Terminal command, and open the PDF. Check that canonical and share URLs point to the production domain. The build reads `VERCEL_PROJECT_PRODUCTION_URL` and omits the canonical tag when that variable is unavailable.
 

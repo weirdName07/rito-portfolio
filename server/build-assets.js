@@ -1,11 +1,15 @@
 import { cwd } from "node:process";
 import { cpSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { basename, extname, join, resolve } from "node:path";
+import { createPlaylist } from "./music.js";
 
-// Keep the private development library out of dist, even on a local build.
+const publicDir = join(cwd(), "public");
+const musicFiles = new Set(createPlaylist("/music").map(track => join(publicDir, track.source)));
+
+// Only the five catalog entries are public, even if more MP3s exist locally.
 export function includeAsset(path) {
   return basename(path) !== ".DS_Store" &&
-    (extname(path).toLowerCase() !== ".mp3" || basename(path) === "night-shift.mp3");
+    (extname(path).toLowerCase() !== ".mp3" || musicFiles.has(resolve(path)));
 }
 
 export default {
@@ -13,6 +17,6 @@ export default {
   apply: "build",
   config: () => ({ build: { copyPublicDir: false } }),
   writeBundle({ dir }) {
-    cpSync(join(cwd(), "public"), dir, { recursive: true, filter: includeAsset });
+    cpSync(publicDir, dir, { recursive: true, filter: includeAsset });
   },
 };

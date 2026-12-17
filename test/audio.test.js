@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { statSync } from "node:fs";
+import { join } from "node:path";
 import { includeAsset } from "../server/build-assets.js";
 import { createPlaylist } from "../server/music.js";
 
-test("the private catalog only lists files that exist and keeps playback order", () => {
+test("the development catalog only lists files that exist and keeps playback order", () => {
   const all = createPlaylist("/music/");
   assert.deepEqual(all.map(item => item.id),
     ["wnba", "hours-in-silence", "3am-on-glenwood", "delilah", "adore-u"]);
@@ -20,10 +22,14 @@ test("each track keeps its album artwork across local and hosted playback", () =
   assert.deepEqual(createPlaylist("https://assets.example.org/catalog").map(track => track.cover), covers);
 });
 
-test("the public player stays hidden without a configured music source", () => {
-  assert.deepEqual(createPlaylist(), []);
-  for (const { source } of createPlaylist("/music")) assert.equal(includeAsset(source), false);
-  assert.equal(includeAsset("music/new.MP3"), false);
+test("the build includes every catalog file and excludes other MP3s", () => {
+  for (const { source } of createPlaylist("/music")) {
+    const file = join("public", source);
+    assert.equal(includeAsset(file), true);
+    assert.ok(statSync(file).size > 0);
+  }
+  assert.equal(includeAsset("public/music/new.MP3"), false);
+  assert.equal(includeAsset("public/other/wnba.mp3"), false);
   assert.equal(includeAsset("files/resume-DA.pdf"), true);
   assert.equal(includeAsset(".DS_Store"), false);
 });

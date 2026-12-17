@@ -1,5 +1,9 @@
 public/music/*.mp3
-!public/music/night-shift.mp3
+!public/music/wnba.mp3
+!public/music/hours-in-silence.mp3
+!public/music/3am-on-glenwood.mp3
+!public/music/delilah.mp3
+!public/music/adore-u.mp3
 dist/
 test-results/
 playwright-report/

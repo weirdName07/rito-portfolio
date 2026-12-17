@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
 const library = createPlaylist("/music");
-const personalFiles = /\/music\/[\w-]+\.mp3$/;
+const mockTracks = /\/music\/[\w-]+\.mp3$/;
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/portfolio?view=music", route => route.fulfill({ json: { tracks: library } }));
@@ -27,7 +27,7 @@ test.beforeEach(async ({ page }) => {
   wav.writeUInt16LE(8, 34);
   wav.write("data", 36);
   wav.writeUInt32LE(samples, 40);
-  await page.route(personalFiles, route => {
+  await page.route(mockTracks, route => {
     const range = route.request().headers().range;
     const start = Number(range?.match(/bytes=(\d+)-/)?.[1] || 0);
     return route.fulfill({

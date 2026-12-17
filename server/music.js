@@ -22,4 +22,4 @@ export function createPlaylist(base, available = () => true) {
   }));
 }
 
-export const playlist = createPlaylist(env.PORTFOLIO_MUSIC_BASE);
+export const playlist = createPlaylist(env.PORTFOLIO_MUSIC_BASE?.trim() || "/music");
