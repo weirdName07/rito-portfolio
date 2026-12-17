@@ -9,9 +9,9 @@ const FONT_WEIGHTS = {
 
 const renderText = (text, className, baseweight = 400) => {
     return [...text].map((char, i) => (
-        <span 
-            key={i} 
-            className={className} 
+        <span
+            key={i}
+            className={className}
             style={{fontVariationSettings: `'wght' ${baseweight + i * 10}` }}
             >
                 {char === ' ' ? '\u00A0' : char}
@@ -20,7 +20,7 @@ const renderText = (text, className, baseweight = 400) => {
 }
 
 const setupTextHover = (container, type) => {
-    if(!container) return () => {};
+    if(!container || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
 
     const letters = container.querySelectorAll('span');
     const {min, max, default: base} = FONT_WEIGHTS[type];
@@ -34,6 +34,7 @@ const setupTextHover = (container, type) => {
     };
 
     const handleMouseMove = (e) => {
+        if (container.closest("[data-motion=false]")) return;
         const { left } = container.getBoundingClientRect();
         const mouseX = e.clientX - left;
         letters.forEach((letter) => {
@@ -74,8 +75,8 @@ const Welcome = () => {
     return <section id="welcome">
         <p ref={subTitleRef}>
             {renderText(
-                "I'm Rito. Welcome to my", 
-                'text-3xl, font-georama', 
+                "I'm Rito. Welcome to my",
+                'text-3xl font-georama',
                 100)}
         </p>
 
@@ -85,13 +86,7 @@ const Welcome = () => {
                 'text-9xl italic font-georama'
             )}
         </h1>
-
-        <div className="small-screen">
-            <p>
-                This portfolio is best viewed on an iPad, tablet, desktop or a laptop screen.
-            </p>
-        </div>
     </section>
 };
 
-export default Welcome; 
+export default Welcome;

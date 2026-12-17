@@ -1,45 +1,43 @@
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import { navIcons, navLinks } from "#constants";
+import { Search, SlidersHorizontal, Wifi, WifiOff, UserCircle } from "lucide-react";
+import { applications, navLinks } from "#constants";
+import useLocationStore from "#store/location";
 import useWindowStore from "#store/window";
 
-const Navbar = () => {
-    const { openWindow } = useWindowStore();
-    const [now, setNow] = useState(dayjs());
+export default function Navbar({ toggle }) {
+  const open = useWindowStore(state => state.openWindow);
+  const [now, setNow] = useState(dayjs());
+  const [online, setOnline] = useState(navigator.onLine);
 
-    useEffect(() => {
-        const id = setInterval(() => setNow(dayjs()), 1000);
-        return () => clearInterval(id);
-    }, []);
+  useEffect(() => {
+    const id = setInterval(() => setNow(dayjs()), 15000);
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("offline", update);
+    window.addEventListener("online", update);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("offline", update);
+      window.removeEventListener("online", update);
+    };
+  }, []);
 
-    return (
-        <nav>
-            <div>
-                <img src="/images/logo.svg" alt="Apple Icon" />
-                <p className="font-bold">Rito's Portfolio</p>
-
-                <ul>
-                    {navLinks.map(({id, name, type}) => (
-                        <li key={id} onClick={() => openWindow(type)}>
-                            <p>{name}</p>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-
-            <div>
-                <ul>
-                    {navIcons.map(({id, img}) =>(
-                        <li key={id}>
-                            <img src={img} className="icon-hover" alt={`icon-${id}`} />
-                        </li>
-                    ))}
-                </ul>
-
-                <time>{now.format("ddd MMM D h:mm A")}</time>
-            </div>
-        </nav>
-    );
-};
-
-export default Navbar;
+  return (
+    <nav className="menubar">
+      <button aria-label="Desktop menu" onClick={() => toggle("menu")}><img src="/images/logo.svg" alt="" /></button>
+      <strong>Rito’s Portfolio</strong>
+      {navLinks.map(id => <button key={id} className="nav-link" onClick={() => {
+          if (id === "finder") useLocationStore.getState().setActiveKey("work");
+          open(id);
+        }}>
+        {id === "finder" ? "Projects" : applications[id][0]}
+      </button>)}
+      <span className="grow" />
+      <span title={online ? "Online" : "Offline"}>{online ? <Wifi size={16} /> : <WifiOff size={16} />}</span>
+      <button aria-label="Spotlight" onClick={() => toggle("search")}><Search size={17} /></button>
+      <button className="nav-link" aria-label="Profile" onClick={() => open("about")}><UserCircle size={17} /></button>
+      <button aria-label="Control Center" onClick={() => toggle("controls")}><SlidersHorizontal size={17} /></button>
+      <time>{now.format("ddd MMM D  h:mm A")}</time>
+    </nav>
+  );
+}

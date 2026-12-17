@@ -29,7 +29,7 @@ function Session({ initial }) {
   const closeWindow = useWindowStore(state => state.closeWindow);
 
   useEffect(() => {
-    input.current.focus({ preventScroll: true });
+    if (input.current.closest("[data-active=true]")) input.current.focus({ preventScroll: true });
     return () => request.current?.abort();
   }, []);
 
@@ -134,7 +134,7 @@ function Terminal() {
   const { data, failed, retry } = usePortfolio("terminal");
   return (
     <>
-      <div id="window-header">
+      <div className="window-header">
         <WindowControls target="terminal" />
         <h2><TerminalIcon size={16} /> Terminal — guest@rito</h2>
       </div>

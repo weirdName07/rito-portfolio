@@ -1,18 +1,21 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navbar, Welcome, Dock } from "#components";
-import useWindowStore from "#store/window";
-import gsap from "gsap";
-import { Draggable } from "gsap/Draggable";
-
-gsap.registerPlugin(Draggable);
+import useWindowStore, { frontWindow } from "#store/window";
+import Desktop from "./components/Desktop";
+import usePreferences from "./store/preferences";
+import { sound } from "./music";
 
 const apps = {
+  note: lazy(() => import("#windows/Note")),
   terminal: lazy(() => import("#windows/Terminal")),
   safari: lazy(() => import("#windows/Safari")),
   resume: lazy(() => import("#windows/Resume")),
   finder: lazy(() => import("#windows/Finder")),
   txtfile: lazy(() => import("#windows/Text")),
   imgfile: lazy(() => import("#windows/Image")),
+  photos: lazy(() => import("#windows/Photos")),
+  contact: lazy(() => import("#windows/Contact")),
+  about: lazy(() => import("#windows/About")),
 };
 
 function DesktopWindow({ name }) {
@@ -27,14 +30,47 @@ function DesktopWindow({ name }) {
 }
 
 export default function App() {
+  const [panel, setPanel] = useState(null);
+  const { wallpaper, dark, sounds, motion } = usePreferences();
+  const [hour, setHour] = useState(() => new Date().getHours());
+  useEffect(() => {
+    const timer = setInterval(() => setHour(new Date().getHours()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const active = useWindowStore(frontWindow);
+  const toggle = name => setPanel(current => current === name ? null : name);
+
+  useEffect(() => {
+    function keyboard(event) {
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape") {
+        if (panel) setPanel(null);
+        else if (active) useWindowStore.getState().closeWindow(active);
+      } else if ((event.metaKey || event.ctrlKey) &&
+          (event.code === "Space" || event.key.toLowerCase() === "k")) {
+        event.preventDefault();
+        setPanel(current => current === "search" ? null : "search");
+      }
+    }
+    window.addEventListener("keydown", keyboard);
+    return () => window.removeEventListener("keydown", keyboard);
+  }, [panel, active]);
+
   return (
-    <main>
-      <Navbar />
+    <main data-night={hour < 6 || hour >= 18} data-wallpaper={wallpaper} data-dark={dark} data-motion={motion}
+      onClickCapture={event => { if (sounds && event.target.closest("button")) sound(); }}
+      onContextMenu={event => {
+        if (event.target.closest(".app-window,button,a,input,.panel")) return;
+        event.preventDefault();
+        setPanel({ x: event.clientX, y: event.clientY });
+      }}>
+      <Navbar toggle={toggle} />
       <Welcome />
+      <Desktop panel={panel} setPanel={setPanel} toggle={toggle} />
+      <div className="workspace">
+        {Object.keys(apps).map(name => <DesktopWindow key={name} name={name} />)}
+      </div>
       <Dock />
-      {Object.keys(apps).map(name => (
-        <DesktopWindow key={name} name={name} />
-      ))}
     </main>
   );
 }

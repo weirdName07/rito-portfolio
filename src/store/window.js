@@ -1,50 +1,60 @@
-import { INITIAL_Z_INDEX, WINDOW_CONFIG } from '#constants';
-import { create } from 'zustand';
-import { immer } from 'zustand/middleware/immer';
-import { persist } from 'zustand/middleware';
+import { INITIAL_Z_INDEX, WINDOW_CONFIG } from "#constants";
+import { create } from "zustand";
+import { immer } from "zustand/middleware/immer";
+import { persist } from "zustand/middleware";
 
-const useWindowStore = create(
-    persist(
-        immer((set) => ({
-            windows: WINDOW_CONFIG,
-            nextZIndex: INITIAL_Z_INDEX + 1,
+export function frontWindow({ windows }) {
+  return Object.keys(windows).reduce((front, id) => {
+    const win = windows[id];
+    return win.isOpen && !win.minimized && (!front || win.zIndex > windows[front].zIndex)
+      ? id : front;
+  }, null);
+}
 
-            openWindow: (windowId, data = null) =>
-                set((state) => {
-                    const win = state.windows[windowId];
-                    if (!win) return;
-                    win.isOpen = true;
-                    win.zIndex = state.nextZIndex;
-                    win.data = data ?? win.data;
-                    state.nextZIndex++;
-                }),
+function raise(state, id) {
+  const win = state.windows[id];
+  if (win?.isOpen && !win.minimized && win.zIndex !== state.nextZIndex - 1) {
+    win.zIndex = state.nextZIndex++;
+  }
+}
 
-            closeWindow: (windowId) =>
-                set((state) => {
-                    const win = state.windows[windowId];
-                    if (!win) return;
-                    win.isOpen = false;
-                    win.zIndex = INITIAL_Z_INDEX - 1;
-                    win.data = null;
-                }),
-
-            focusWindow: (windowId) =>
-                set((state) => {
-                    const win = state.windows[windowId];
-                    if (!win) return;
-                    win.zIndex = state.nextZIndex++;
-                }),
-        })),
-        {
-            name: 'macos-portfolio-window-store',
-            version: 1,
-            migrate: () => ({}),
-            partialize: ({ windows, nextZIndex }) => ({
-                windows: { ...windows, txtfile: WINDOW_CONFIG.txtfile, imgfile: WINDOW_CONFIG.imgfile },
-                nextZIndex,
-            }),
-        },
-    ),
-);
+const useWindowStore = create(persist(immer(set => ({
+  windows: WINDOW_CONFIG,
+  nextZIndex: INITIAL_Z_INDEX + 1,
+  openWindow: (id, data) => set(state => {
+    const win = state.windows[id];
+    if (!win) return;
+    win.isOpen = true;
+    win.minimized = false;
+    if (data) win.data = data;
+    raise(state, id);
+  }),
+  focusWindow: id => set(state => raise(state, id)),
+  minimizeWindow: id => set(state => {
+    state.windows[id].minimized = true;
+  }),
+  minimizeAll: () => set(state => {
+    for (const win of Object.values(state.windows)) {
+      if (win.isOpen) win.minimized = true;
+    }
+  }),
+  toggleMaximize: id => set(state => {
+    const win = state.windows[id];
+    win.maximized = !win.maximized;
+    raise(state, id);
+  }),
+  closeWindow: id => set(state => {
+    state.windows[id] = WINDOW_CONFIG[id];
+  }),
+})), {
+  name: "macos-portfolio-window-store",
+  version: 3,
+  migrate: (saved, version) => version === 2
+    ? { ...saved, windows: { ...WINDOW_CONFIG, ...saved.windows } } : {},
+  partialize: ({ windows, nextZIndex }) => ({
+    windows: { ...windows, txtfile: WINDOW_CONFIG.txtfile, imgfile: WINDOW_CONFIG.imgfile },
+    nextZIndex,
+  }),
+}));
 
 export default useWindowStore;

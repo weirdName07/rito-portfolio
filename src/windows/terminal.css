@@ -1,8 +1,4 @@
 #terminal {
-  width: min(47rem, 94vw);
-  top: max(3rem, 14dvh);
-  left: max(3vw, 50vw - 23.5rem);
-  border-radius: 14px;
   overflow: hidden;
   background: rgb(17 19 30 / 95%);
   color: #f4f5fa;
@@ -10,7 +6,7 @@
   box-shadow: 0 24px 80px #05071969, 0 0 0 1px #ffffff33;
   color-scheme: dark;
 
-  #window-header {
+  .window-header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     background: #ffffff12;
@@ -30,7 +26,8 @@
   }
 
   .shell {
-    height: clamp(6rem, 86dvh - 12rem, 23rem);
+    flex: 1;
+    min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
     padding: 18px 22px;
@@ -50,6 +47,7 @@
   input::placeholder { color: #9ba3bb; }
   footer {
     display: flex;
+    flex: none;
     gap: 4px;
     padding: 9px 14px;
     overflow-x: auto;
@@ -61,7 +59,6 @@
     color: #bdcffe;
     padding: 2px 9px;
     border-radius: 6px;
-    cursor: pointer;
   }
   footer button:hover, footer button:focus-visible { background: #ffffff1a; }
 }

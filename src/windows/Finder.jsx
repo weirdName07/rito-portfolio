@@ -1,19 +1,27 @@
+import { useState } from "react";
+import { ChevronLeft, Search } from "lucide-react";
 import { WindowControls } from "#components";
 import WindowWrapper from "#hoc/WindowWrapper";
 import useLocationStore from "#store/location";
 import useWindowStore from "#store/window";
+import Loading from "#components/Loading";
 import { usePortfolio } from "../hooks/usePortfolio";
 
 const keyOf = item => item.type || "project-" + item.id;
 
-function Folders({ locations }) {
+function Folders({ locations, studies }) {
   const openWindow = useWindowStore(state => state.openWindow);
   const { activeKey, setActiveKey } = useLocationStore();
+  const [query, setQuery] = useState("");
   const favorites = Object.values(locations);
   const projects = locations.work.children;
   const current = [...favorites, ...projects].find(item => keyOf(item) === activeKey) || locations.work;
+  const study = !current.type && studies[current.id];
+  const results = query.trim() ? [...projects, ...locations.about.children, ...locations.resume.children]
+    .filter(item => item.name.toLowerCase().includes(query.toLowerCase().trim())) : current.children;
 
   function openItem(item) {
+    setQuery("");
     if (item.kind === "folder") return setActiveKey(keyOf(item));
     if (item.fileType === "pdf") return openWindow("resume");
     openWindow(item.fileType + "file", item);
@@ -23,56 +31,63 @@ function Folders({ locations }) {
     return (
       <div>
         <h3>{title}</h3>
-        <ul>
-          {items.map(item => (
-            <li key={keyOf(item)} className={item === current ? "active" : "not-active"}>
-              <button className="flex items-center gap-2 w-full" onClick={() => setActiveKey(keyOf(item))}
-                title={item.name} aria-current={item === current ? "page" : undefined}>
-                <img src={item.icon} className="w-4" alt="" />
-                <span className="text-sm truncate">{item.name}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        {items.map(item => (
+          <button key={keyOf(item)} onClick={() => openItem(item)}
+            title={item.name} aria-current={item === current ? "page" : undefined}>
+            <img src={item.icon} alt="" /><span>{item.name}</span>
+          </button>
+        ))}
       </div>
     );
   }
 
   return (
-    <div className="flex bg-white h-[min(28rem,65dvh)]">
-      <div className="sidebar overflow-y-auto">
+    <div className="finder-body">
+      <div className="sidebar">
         {list("Favourites", favorites)}
         {list("Work", projects)}
       </div>
-      <ul className="content" aria-label={current.name}>
-        {current.children.map(item => (
-          <li key={item.id}>
-            <button onClick={() => openItem(item)}>
-              <img src={item.icon} alt="" />
-              <span>{item.name}</span>
-            </button>
-          </li>
-        ))}
-        {!current.children.length && <li className="col-span-full text-gray-500">Folder is empty</li>}
-      </ul>
+      <div className="files">
+        <div className="file-tools">
+          <button onClick={() => openItem(locations.work)} disabled={current === locations.work && !query} aria-label="Back to Work">
+            <ChevronLeft size={18} />
+          </button>
+          <b>{query ? "Results" : current.name}</b>
+          <label><Search size={15} /><input type="search" placeholder="Search" aria-label="Search Finder"
+            value={query} onChange={event => setQuery(event.target.value)} /></label>
+        </div>
+        <div className="scroll-pane" key={activeKey}>
+          <ul className="content" aria-label={current.name}>
+            {results.map(item => (
+              <li key={item.name}>
+                <button onClick={() => openItem(item)}>
+                  <img src={item.icon} alt="" />
+                  <span>{item.name}</span>
+                </button>
+              </li>
+            ))}
+            {!results.length && <li className="col-span-full">{query ? "No matches" : "Folder is empty"}</li>}
+          </ul>
+          {study && !query && <article className="study">
+            <small>{study.date}</small>
+            <h3>{current.name}</h3>
+            <p>{study.goal}</p>
+            <ol aria-label="System architecture">{study.flow.map(step => <li key={step}>{step}</li>)}</ol>
+            <p>{study.decision}</p>
+            {study.repo && <a className="inline-link" href={study.repo} target="_blank" rel="noreferrer">View source on GitHub ↗</a>}
+          </article>}
+        </div>
+      </div>
     </div>
   );
 }
 
 function Finder() {
-  const { data, failed, retry } = usePortfolio("finder");
+  const view = usePortfolio("finder");
   return (
     <>
-      <div id="window-header">
-        <WindowControls target="finder" />
-        <h2 className="text-gray-700 font-semibold">Finder</h2>
-      </div>
-      {data ? <Folders locations={data.locations} /> : (
-        <div className="p-8 bg-white" role="status">
-          {failed ? <>Couldn’t load folders. <button className="underline" onClick={retry}>Retry</button></>
-            : "Loading folders…"}
-        </div>
-      )}
+      <div className="window-header"><WindowControls target="finder" /><h2>Finder</h2></div>
+      {view.data ? <Folders {...view.data} /> : <Loading {...view} />}
     </>
   );
 }
