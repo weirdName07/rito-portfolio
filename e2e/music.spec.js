@@ -9,6 +9,9 @@ const personalFiles = /\/music\/[\w-]+\.mp3$/;
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/portfolio?view=music", route => route.fulfill({ json: { tracks: library } }));
+  await page.route("https://is1-ssl.mzstatic.com/**", route => route.fulfill({
+    contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"/>',
+  }));
   // An eight-second 8 kHz mono WAV exercises actual decoding in CI without an external service.
   const samples = 64000;
   const wav = Buffer.alloc(44 + samples, 128);
@@ -46,6 +49,9 @@ test("volume, the data lab, and the five-track player are available in Control C
   await button(page, "Track list").click();
   await expect(page.locator(".playlist button")).toHaveCount(5);
   await expect(page.locator(".playlist")).toContainText("3AM on Glenwood");
+  const covers = page.locator(".playlist img");
+  await expect(covers).toHaveCount(library.length);
+  expect(await covers.evaluateAll(images => images.map(image => image.src))).toEqual(library.map(track => track.cover));
   const volume = page.getByRole("slider", { name: "Music volume" });
   await volume.press("Home");
   await volume.press("ArrowRight");
@@ -78,12 +84,15 @@ test("loading and ordinary interactions stay silent until explicit playback", as
   await expect(music.locator("a,input[type=file]")).toHaveCount(0);
   await expect(music).toContainText("Full track");
   await expect(music.locator(".track-title")).toContainText("WNBA");
+  const artwork = music.locator(".track-title img");
+  await expect(artwork).toHaveAttribute("src", library[0].cover);
   await expect(button(page, "Play")).toBeVisible();
   expect(await page.evaluate(() => window.playAttempts)).toBe(0);
   await button(page, "Play").click();
   await expect.poll(async () => Number(await seek.inputValue())).toBeGreaterThan(0);
   await button(page, "Previous track").click();
   await expect(music.locator(".track-title")).toContainText("adore u");
+  await expect(artwork).toHaveAttribute("src", library[4].cover);
   await expect(music.locator(".transport").getByRole("button", { name: "Pause" })).toBeVisible();
   await expect.poll(async () => Number(await seek.inputValue())).toBeGreaterThan(0);
   await seek.press("End");

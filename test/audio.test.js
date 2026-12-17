@@ -12,6 +12,14 @@ test("the private catalog only lists files that exist and keeps playback order",
   assert.deepEqual(createPlaylist("/music", () => false), []);
 });
 
+test("each track keeps its album artwork across local and hosted playback", () => {
+  const covers = createPlaylist("/music").map(track => track.cover);
+  assert.ok(covers.every(url => url?.startsWith("https://")));
+  assert.equal(new Set(covers).size, 4);
+  assert.equal(covers[1], covers[2]); // Both tracks are from Her Loss.
+  assert.deepEqual(createPlaylist("https://assets.example.org/catalog").map(track => track.cover), covers);
+});
+
 test("the public player stays hidden without a configured music source", () => {
   assert.deepEqual(createPlaylist(), []);
   for (const { source } of createPlaylist("/music")) assert.equal(includeAsset(source), false);
