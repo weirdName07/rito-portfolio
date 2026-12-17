@@ -14,7 +14,7 @@ function mount(server) {
       });
       const response = await api.fetch(request);
       res.writeHead(response.status, Object.fromEntries(response.headers));
-      res.end(await response.text());
+      res.end(new Uint8Array(await response.arrayBuffer()));
     } catch (error) {
       next(error);
     }
