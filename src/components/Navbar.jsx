@@ -1,11 +1,12 @@
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import { Search, SlidersHorizontal, Wifi, WifiOff, UserCircle } from "lucide-react";
+import { CirclePlay, CirclePause, Search, SlidersHorizontal, Wifi, WifiOff, UserCircle } from "lucide-react";
 import { applications, navLinks } from "#constants";
 import useLocationStore from "#store/location";
 import useWindowStore from "#store/window";
 
-export default function Navbar({ toggle }) {
+export default function Navbar({ toggle, music }) {
+  const active = music.status === "playing" || music.status === "loading";
   const open = useWindowStore(state => state.openWindow);
   const [now, setNow] = useState(dayjs());
   const [online, setOnline] = useState(navigator.onLine);
@@ -33,6 +34,10 @@ export default function Navbar({ toggle }) {
         {id === "finder" ? "Projects" : applications[id][0]}
       </button>)}
       <span className="grow" />
+      {music.track && <button className="music-toggle" onClick={music.toggle}
+        aria-label={active ? "Pause music" : "Play music"} title={(active ? "Pause " : "Play ") + music.track.name}>
+        {active ? <CirclePause size={17} /> : <CirclePlay size={17} />}
+      </button>}
       <span title={online ? "Online" : "Offline"}>{online ? <Wifi size={16} /> : <WifiOff size={16} />}</span>
       <button aria-label="Spotlight" onClick={() => toggle("search")}><Search size={17} /></button>
       <button className="nav-link" aria-label="Profile" onClick={() => open("about")}><UserCircle size={17} /></button>

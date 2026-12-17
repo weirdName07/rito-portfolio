@@ -3,16 +3,14 @@ import { Tooltip } from "react-tooltip";
 import gsap from "gsap";
 import { applications, dockApps } from "#constants";
 import useWindowStore from "#store/window";
-import usePreferences from "#store/preferences";
 
 export default function Dock() {
   const { openWindow, windows } = useWindowStore();
-  const motion = usePreferences(state => state.motion);
   const dockRef = useRef(null);
   const extra = Object.keys(windows).filter(id => windows[id].isOpen && !dockApps.includes(id));
 
   function magnify(event) {
-    if (!motion || window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
     for (const icon of dockRef.current.querySelectorAll(".dock-icon")) {
       const { left, width } = icon.getBoundingClientRect();
       const distance = event ? event.clientX - left - width / 2 : Infinity;

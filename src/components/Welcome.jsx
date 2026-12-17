@@ -34,7 +34,6 @@ const setupTextHover = (container, type) => {
     };
 
     const handleMouseMove = (e) => {
-        if (container.closest("[data-motion=false]")) return;
         const { left } = container.getBoundingClientRect();
         const mouseX = e.clientX - left;
         letters.forEach((letter) => {

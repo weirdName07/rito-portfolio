@@ -1,6 +1,6 @@
 # Rito’s portfolio
 
-A React portfolio with a windowed desktop and a phone home screen. Browse project case studies in Finder, try the interactive Terminal, or explore the Gallery, About and Contact apps. Vite serves the frontend. A Vercel Function serves the portfolio content and resolves commands.
+Ritosuvra Ray’s data analyst portfolio, built in React with a windowed desktop and a phone home screen. Browse project case studies in Finder, try the interactive Terminal, or explore the Gallery, About and Contact apps. Vite serves the frontend. A Vercel Function serves the portfolio content and resolves commands.
 
 ## Local development
 
@@ -17,7 +17,7 @@ Open Terminal from the Dock. Try these commands in order.
 ls -la
 cd projects
 ls
-cat enterprise-rag-web-application.txt
+cat customer-churn-revenue.txt
 cat ../about.txt
 help
 ```
@@ -26,16 +26,23 @@ Tab completes names. Up and down recall previous commands. Ctrl+L clears the scr
 
 ## Content and API
 
-Edit the file tree, social links, skills and reading list in [server/portfolio.js](server/portfolio.js). The profile, experience timeline, project case studies and featured demo live in [server/profile.js](server/profile.js). Project filenames come from project titles. Each project needs a unique slug and a text summary. The public images and PDF are static files in `public/`.
+Edit the file tree, social links and skills in [server/portfolio.js](server/portfolio.js). The profile, experience timeline, project case studies and featured demo live in [server/profile.js](server/profile.js). Project filenames come from project titles. Each project needs a unique slug and a text summary. The active résumé is `public/files/resume-DA.pdf`. The reading list lives in [server/reading.js](server/reading.js).
 
 - `GET /api/portfolio?view=finder` returns the Finder tree and project case studies.
-- The same GET route accepts the views `contact`, `about`, `gallery` and `safari`.
+- The same GET route accepts the views `contact`, `about`, `gallery`, `music` and `safari`.
+- Safari has local snapshots for ATLAS and GitHub, plus LinkedIn and Substack cards. For other links, `view=preview&site=…` reads up to 64 KiB of public HTTPS HTML for title, description and framing policy. It skips query strings, credentials, redirects and private addresses. Live frames are sandboxed. When metadata is unavailable the destination link stays visible.
 - `GET /api/portfolio?view=terminal` returns skills and completion choices.
 - `POST /api/portfolio` accepts JSON such as `{"command":"ls -la","cwd":"/projects"}`. A successful request returns a directory and either output or a command error. Malformed requests return 4xx.
 
 The command interpreter only sees the published documents. It never invokes a system shell. `sudo` always returns a guest permission error. The browser handles display, history, clearing and closing. Each request includes its own working directory, so separate visits need no shared session store. Keep secrets out of the content file and avoid logging command bodies.
 
 Vite development and preview use the same handler as Vercel via [server/vite-api.js](server/vite-api.js). Serving only the static `dist` directory omits the API.
+
+## Music
+
+The playlist starts automatically when the browser permits audio, or on the first ordinary page interaction. The menu bar has a pause button. Control Center handles track selection, seeking, volume and mute. The five-track catalog in [server/music.js](server/music.js) defaults to streamed previews and loops continuously. The audio endpoint only accepts catalog IDs. It forwards the preview with range support and can return stereo PCM for browsers without AAC support. If the preview is unavailable, the same player identifies and plays the original local instrumental in `public/music/night-shift.mp3`.
+
+To serve your own licensed recordings, set `PORTFOLIO_MUSIC_BASE` to the HTTPS directory or public path containing `wnba.mp3`, `hours-in-silence.mp3`, `3am-on-glenwood.mp3`, `delilah.mp3` and `adore-u.mp3`. Use a public origin that supports byte ranges. Missing files fall back to the matching preview.
 
 ## Verification and delivery
 

@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Navbar, Welcome, Dock } from "#components";
+import { Welcome, Dock } from "#components";
 import useWindowStore, { frontWindow } from "#store/window";
 import Desktop from "./components/Desktop";
 import usePreferences from "./store/preferences";
-import { sound } from "./music";
 
 const apps = {
   note: lazy(() => import("#windows/Note")),
@@ -31,7 +30,7 @@ function DesktopWindow({ name }) {
 
 export default function App() {
   const [panel, setPanel] = useState(null);
-  const { wallpaper, dark, sounds, motion } = usePreferences();
+  const { wallpaper, dark, focus } = usePreferences();
   const [hour, setHour] = useState(() => new Date().getHours());
   useEffect(() => {
     const timer = setInterval(() => setHour(new Date().getHours()), 60000);
@@ -57,14 +56,12 @@ export default function App() {
   }, [panel, active]);
 
   return (
-    <main data-night={hour < 6 || hour >= 18} data-wallpaper={wallpaper} data-dark={dark} data-motion={motion}
-      onClickCapture={event => { if (sounds && event.target.closest("button")) sound(); }}
+    <main data-night={hour < 6 || hour >= 18} data-wallpaper={wallpaper} data-dark={dark} data-focus={focus}
       onContextMenu={event => {
         if (event.target.closest(".app-window,button,a,input,.panel")) return;
         event.preventDefault();
         setPanel({ x: event.clientX, y: event.clientY });
       }}>
-      <Navbar toggle={toggle} />
       <Welcome />
       <Desktop panel={panel} setPanel={setPanel} toggle={toggle} />
       <div className="workspace">

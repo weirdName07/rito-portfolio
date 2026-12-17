@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Lock, Moon, Music2, Pause, Play, Search, SkipForward, Sun, Volume2, Wind } from "lucide-react";
+import { ChevronRight, Focus, Lock, Monitor, Moon, Search, Sun } from "lucide-react";
 import dayjs from "dayjs";
 import { applications, dockApps } from "#constants";
 import useWindowStore from "#store/window";
 import usePreferences from "#store/preferences";
 import useLocationStore from "#store/location";
 import { usePortfolio } from "../hooks/usePortfolio";
-import { play, tracks } from "../music";
+import { usePlayer } from "../music";
+import Player from "./Player";
+import Navbar from "./Navbar";
 
 function Spotlight({ dismiss }) {
   const { data } = usePortfolio("finder");
@@ -64,7 +66,7 @@ function PhoneHome({ toggle }) {
     <div className="phone-home">
       <div className="phone-widgets">
         <button onClick={() => openWindow("about")}><small>{today.format("dddd, MMM D")}</small>
-          <strong>Hi, I’m Rito.</strong><span>Software Engineer</span></button>
+          <strong>Hi, I’m Rito.</strong><span>Data Analyst</span></button>
         <button onClick={() => { useLocationStore.getState().setActiveKey("work"); openWindow("finder"); }}><img src="/images/folder.png" alt="" />
           <strong>Projects</strong><ChevronRight size={17} /></button>
       </div>
@@ -77,16 +79,16 @@ function PhoneHome({ toggle }) {
   );
 }
 
-function Controls({ music, setMusic, setPanel }) {
-  const { wallpaper, dark, sounds, motion, change } = usePreferences();
+function Controls({ music, setPanel }) {
+  const { wallpaper, dark, focus, change } = usePreferences();
   return (
     <div className="panel control-center">
       <h2>Control Center</h2>
       <div className="toggles">
         <button aria-pressed={dark} onClick={() => change({ dark: !dark })}>
           {dark ? <Moon /> : <Sun />}Dark mode</button>
-        <button aria-pressed={sounds} onClick={() => change({ sounds: !sounds })}><Volume2 />Sounds</button>
-        <button aria-pressed={motion} onClick={() => change({ motion: !motion })}><Wind />Motion</button>
+        <button aria-pressed={focus} onClick={() => change({ focus: !focus })}><Focus />Focus</button>
+        <button onClick={() => { useWindowStore.getState().minimizeAll(); setPanel(null); }}><Monitor />Show desktop</button>
         <button onClick={() => setPanel("lock")}><Lock />Lock screen</button>
       </div>
       <h3>Wallpaper</h3>
@@ -97,34 +99,22 @@ function Controls({ music, setMusic, setPanel }) {
           </button>
         ))}
       </div>
-      <div className="player">
-        <Music2 /><div><small>Ambient</small><strong>{tracks[music.track].name}</strong></div>
-        <button aria-label={music.playing ? "Pause" : "Play"} onClick={() => setMusic({ ...music, playing: !music.playing })}>
-          {music.playing ? <Pause /> : <Play />}
-        </button>
-        <button aria-label="Next track" onClick={() => setMusic({ ...music, track: (music.track + 1) % tracks.length })}>
-          <SkipForward />
-        </button>
-      </div>
+      <Player music={music} />
     </div>
   );
 }
 
 function Desktop({ panel, setPanel, toggle }) {
   const { openWindow, minimizeAll } = useWindowStore();
-  const [music, setMusic] = useState({ playing: false, track: 0 });
+  const music = usePlayer();
   const popup = useRef(null);
   const dismiss = () => setPanel(null);
-
-  useEffect(() => {
-    if (music.playing && window.AudioContext) return play(music.track);
-  }, [music]);
 
   useEffect(() => {
     if (!panel) return;
     const dialog = popup.current;
     dialog.showModal();
-    dialog.querySelector("input")?.focus();
+    dialog.querySelector(".spotlight input")?.focus();
     return () => dialog.close();
   }, [panel]);
 
@@ -137,6 +127,7 @@ function Desktop({ panel, setPanel, toggle }) {
 
   return (
     <>
+      <Navbar toggle={toggle} music={music} />
       <div className="desktop-files">
         <button onClick={() => { useLocationStore.getState().setActiveKey("work"); openWindow("finder"); }}>
           <img src="/images/folder.png" alt="" />Projects
@@ -148,7 +139,7 @@ function Desktop({ panel, setPanel, toggle }) {
       {panel && <dialog ref={popup} className="popover" aria-label={panel === "controls" ? "Control Center" : panel === "search" ? "Spotlight" : "Desktop menu"} onCancel={dismiss}
         onClick={event => { if (event.target === popup.current && panel !== "lock") dismiss(); }}>
         {panel === "search" ? <Spotlight dismiss={dismiss} /> :
-          panel === "controls" ? <Controls music={music} setMusic={setMusic} setPanel={setPanel} /> :
+          panel === "controls" ? <Controls music={music} setPanel={setPanel} /> :
           panel === "lock" ? (
             <div className="lock-screen">
               <img src="/images/rito02.jpg" alt="" /><h2>Rito’s Portfolio</h2>
