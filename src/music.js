@@ -3,12 +3,11 @@ import { usePortfolio } from "./hooks/usePortfolio";
 import usePreferences from "#store/preferences";
 
 // One player for the page lifetime. Closing the panel must never stop playback.
-function startPlaylist(audio, tracks, update) {
+function createPlayer(audio, tracks, update) {
   let current = 0;
   let fallback = false;
   let status = "idle";
   let request = 0;
-  const events = new AbortController();
 
   function report(value) {
     status = value;
@@ -34,27 +33,17 @@ function startPlaylist(audio, tracks, update) {
       if (request === ticket) report("playing");
     }).catch(error => {
       if (request !== ticket) return;
-      if (error.name === "NotAllowedError") report("waiting");
+      if (error.name === "NotAllowedError") report("idle");
       else fail();
     });
   }
 
-  function unlock(event) {
-    if (status !== "waiting" || event.target.closest?.(".music-toggle,.music-card")) return;
-    play(current, fallback);
-  }
-
-  for (const event of ["click", "keydown", "touchend"]) {
-    window.addEventListener(event, unlock, { capture: true, signal: events.signal });
-  }
+  // Only advance after a track the visitor started has finished.
   audio.onended = () => play((current + 1) % tracks.length);
   audio.onpause = () => {
     if (!audio.ended && audio.paused && status === "playing") report("paused");
   };
   audio.onplaying = () => report("playing");
-  // Browsers that require interaction reject this once. The first ordinary
-  // page gesture retries it. Explicit pauses never arm the gesture handler.
-  queueMicrotask(() => { if (!events.signal.aborted) play(0); });
 
   return {
     audio,
@@ -68,7 +57,6 @@ function startPlaylist(audio, tracks, update) {
     },
     destroy() {
       request++;
-      events.abort();
       audio.onerror = audio.onended = audio.onpause = audio.onplaying = null;
       audio.pause();
       audio.removeAttribute("src");
@@ -88,7 +76,7 @@ export function usePlayer() {
     if (!tracks?.length) return;
     const audio = new Audio();
     audio.volume = usePreferences.getState().volume / 100;
-    const controller = startPlaylist(audio, tracks, update);
+    const controller = createPlayer(audio, tracks, update);
     player.current = controller;
     return () => {
       controller.destroy();

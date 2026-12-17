@@ -59,24 +59,28 @@ test("volume, the data lab, and the five-track player are available in Control C
   await expect(volume).toHaveValue("1");
 });
 
-test("after an autoplay block, the first desktop interaction starts a continuous playlist", async ({ page, context }) => {
+test("loading and ordinary interactions stay silent until explicit playback", async ({ page, context }) => {
   await page.addInitScript(() => {
+    window.playAttempts = 0;
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
-      HTMLMediaElement.prototype.play = play;
-      return Promise.reject(new DOMException("Gesture required", "NotAllowedError"));
+      window.playAttempts++;
+      return play.call(this);
     };
   });
   await page.reload();
   await expect(button(page, "Play music")).toBeVisible();
   await page.locator("#welcome").click({ position: { x: 16, y: 120 } });
-  await expect(button(page, "Pause music")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
   await button(page, "Control Center").click();
   const music = page.locator(".music-card");
   const seek = page.getByRole("slider", { name: "Playback position" });
   await expect(music.locator("a,input[type=file]")).toHaveCount(0);
   await expect(music).toContainText("Full track");
   await expect(music.locator(".track-title")).toContainText("WNBA");
+  await expect(button(page, "Play")).toBeVisible();
+  expect(await page.evaluate(() => window.playAttempts)).toBe(0);
+  await button(page, "Play").click();
   await expect.poll(async () => Number(await seek.inputValue())).toBeGreaterThan(0);
   await button(page, "Previous track").click();
   await expect(music.locator(".track-title")).toContainText("adore u");
@@ -96,6 +100,9 @@ test("after an autoplay block, the first desktop interaction starts a continuous
   await music.getByRole("button", { name: "Resume", exact: true }).click();
   await expect(music.locator(".transport").getByRole("button", { name: "Pause" })).toBeVisible();
   expect(context.pages()).toHaveLength(1);
+  await page.reload();
+  await expect(button(page, "Play music")).toBeVisible();
+  expect(await page.evaluate(() => window.playAttempts)).toBe(0);
 });
 
 test("when MP3 requests fail, local music plays instead of skipping the playlist", async ({ page }) => {
@@ -103,6 +110,7 @@ test("when MP3 requests fail, local music plays instead of skipping the playlist
   await page.reload();
   await button(page, "Control Center").click();
   const music = page.locator(".music-card");
+  await button(page, "Play").click();
   await expect(music.locator(".track-title")).toContainText("Night Shift");
   await expect(music).toContainText("WNBA didn’t load");
   const position = page.getByRole("slider", { name: "Playback position" });
@@ -115,6 +123,7 @@ test("the public build can play the bundled music without private files", async 
   await page.unroute("**/api/portfolio?view=music");
   await page.unroute(personalFiles);
   await page.reload();
+  await button(page, "Play music").click();
   await button(page, "Control Center").click();
   const panel = page.locator(".music-card");
   await expect(panel).toContainText("Night Shift");
