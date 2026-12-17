@@ -1,3 +1,4 @@
+import { profile } from "./profile.js";
 import { locations, techStack, socials } from "./portfolio.js";
 
 const projects = locations.work.children;
@@ -5,7 +6,7 @@ const about = locations.about.children.find((item) => item.fileType === "txt");
 const skills = techStack.map(({ category, items }) =>
   category.padEnd(24) + items.join(", ")
 ).join("\n");
-const contact = socials.map(({ text, link }) => text.padEnd(12) + link).join("\n");
+const contact = "Email       " + profile.email + "\n" + socials.map(({ text, link }) => text.padEnd(12) + link).join("\n");
 const resume = locations.resume.children[0].href;
 
 // Only these public documents exist in the shell. No host paths are resolved.
@@ -76,6 +77,7 @@ export function runCommand(line, cwd = "/") {
     case "help": return ok(help);
     case "pwd": return ok(cwd);
     case "whoami": return ok("guest");
+    case "coffee": return ok("       (  )\n        )(\n      ┌────┐_\n      │    │ )\n      └────┘\n  One coffee for the curious developer.");
     case "date": return ok(new Date().toUTCString());
     case "echo": return ok(args.join(" "));
     case "sudo": return fail("guest is not in the sudoers file. This portfolio is read-only.");

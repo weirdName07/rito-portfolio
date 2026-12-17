@@ -1,4 +1,5 @@
-import { locations } from "../server/portfolio.js";
+import { profile, featured, studies } from "../server/profile.js";
+import { locations, socials, gallery, blogPosts } from "../server/portfolio.js";
 import { runCommand, welcome } from "../server/terminal.js";
 
 const MAX_BYTES = 2048;
@@ -9,7 +10,14 @@ export default {
   async fetch(request) {
     if (request.method === "GET") {
       const view = new URL(request.url).searchParams.get("view");
-      if (view === "finder") return json({ locations });
+      if (view === "finder") return json({ locations, studies });
+      if (view === "contact") return json({ profile, socials });
+      if (view === "about") return json({ profile, featured });
+      if (view === "safari") return json({ blogPosts, featured, socials });
+      if (view === "gallery") return json({ photos: [
+        ...locations.about.children.filter(item => item.imageUrl).map(item => ({ url: item.imageUrl, name: item.name })),
+        ...gallery.map(photo => ({ url: photo.img, name: "Gallery photo " + photo.id })),
+      ] });
       if (view === "terminal") return json(welcome());
       return json({ error: "Unknown portfolio view" }, 400);
     }
