@@ -1,3 +1,4 @@
+import useWindowMotion from "./useWindowMotion";
 import { useLayoutEffect, useRef, useState } from "react";
 import { applications } from "#constants";
 import useWindowStore, { frontWindow } from "#store/window";
@@ -17,6 +18,7 @@ const WindowWrapper = (Component, id) => {
     const gesture = useRef(null);
     const [rect, setRect] = useState(null);
     const [snap, setSnap] = useState(null);
+    useWindowMotion(ref, id, minimized, maximized, rect);
 
     useLayoutEffect(() => {
       const updateBounds = () => {
