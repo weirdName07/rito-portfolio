@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
 const library = createPlaylist("/music");
-const personalFiles = /\/music\/(?!night-shift)[\w-]+\.mp3$/;
+const personalFiles = /\/music\/[\w-]+\.mp3$/;
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/portfolio?view=music", route => route.fulfill({ json: { tracks: library } }));
@@ -105,31 +105,24 @@ test("loading and ordinary interactions stay silent until explicit playback", as
   expect(await page.evaluate(() => window.playAttempts)).toBe(0);
 });
 
-test("when MP3 requests fail, local music plays instead of skipping the playlist", async ({ page }) => {
-  await page.route(personalFiles, route => route.abort());
-  await page.reload();
+test("a failed song waits for an explicit retry or another selection", async ({ page }) => {
+  await page.route("**/music/wnba.mp3", route => route.abort());
   await button(page, "Control Center").click();
-  const music = page.locator(".music-card");
   await button(page, "Play").click();
-  await expect(music.locator(".track-title")).toContainText("Night Shift");
-  await expect(music).toContainText("WNBA didn’t load");
-  const position = page.getByRole("slider", { name: "Playback position" });
-  await expect.poll(async () => Number(await position.inputValue())).toBeGreaterThan(0);
-  await button(page, "Pause").click();
-  await expect(music.locator(".transport").getByRole("button", { name: "Resume" })).toBeVisible();
+  const music = page.locator(".music-card");
+  await expect(music.getByRole("alert")).toContainText("Audio unavailable");
+  await expect(music.locator(".track-title")).toContainText("WNBA");
+  await button(page, "Track list").click();
+  await music.locator(".playlist button").nth(1).click();
+  await expect(music.locator(".track-title")).toContainText("Hours In Silence");
+  await expect(button(page, "Pause")).toBeVisible();
 });
 
-test("the public build can play the bundled music without private files", async ({ page }) => {
-  await page.unroute("**/api/portfolio?view=music");
-  await page.unroute(personalFiles);
+test("an empty playlist does not offer unavailable playback", async ({ page }) => {
+  await page.route("**/api/portfolio?view=music", route => route.fulfill({ json: { tracks: [] } }));
   await page.reload();
-  await button(page, "Play music").click();
   await button(page, "Control Center").click();
-  const panel = page.locator(".music-card");
-  await expect(panel).toContainText("Night Shift");
-  await expect(panel).toContainText("Full track");
-  await expect.poll(async () => Number(await panel.locator(".timeline input").inputValue())).toBeGreaterThan(0);
-  await expect(panel.getByRole("button", { name: "Next track" })).toHaveCount(0);
-  await button(page, "Restart track").click();
-  await expect(button(page, "Pause")).toBeVisible();
+  await expect(page.locator(".control-center")).toBeVisible();
+  await expect(page.locator(".control-center .loading")).toHaveCount(0);
+  await expect(page.locator(".music-toggle,.music-card")).toHaveCount(0);
 });

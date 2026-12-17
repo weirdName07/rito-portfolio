@@ -88,6 +88,7 @@ function Timeline({ getAudio }) {
 export default function Player({ music }) {
   const [expanded, setExpanded] = useState(false);
   const { track, status, tracks, skip, toggle, index, select, getAudio } = music;
+  if (tracks?.length === 0) return null;
   if (!track) return <Loading {...music} />;
   const playing = status === "playing";
   const loading = status === "loading";
@@ -116,11 +117,10 @@ export default function Player({ music }) {
         <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-label="Track list">
           <ListMusic /> {expanded ? "Hide tracks" : "Tracks (" + tracks.length + ")"}
         </button>
-        <small>{music.fallback ? "Local music" : "Full track"}</small>
+        <small>Full track</small>
       </div>
-      {music.fallback && <small>{tracks[index].name} didn’t load. Choose a track to retry.</small>}
       {expanded && <div className="playlist">
-        {tracks.map((item, i) => <button key={item.id} aria-current={i === index && !music.fallback ? "true" : undefined}
+        {tracks.map((item, i) => <button key={item.id} aria-current={i === index ? "true" : undefined}
           onClick={() => select(i)}>
           <Cover track={item} /><span>{item.name}<small>{item.artist}</small></span>
         </button>)}

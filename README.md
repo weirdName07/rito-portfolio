@@ -40,11 +40,11 @@ Vite development and preview use the same handler as Vercel via [server/vite-api
 
 ## Music
 
-The player starts automatically when allowed or on the first interaction. Control Center supports seeking, playlist navigation, volume and mute. The menu bar pauses music without opening the panel.
+The portfolio loads silently. Use the menu bar or Control Center to start playback. Control Center also supports seeking, playlist navigation, volume and mute.
 
 Local development detects full tracks in `public/music/` named `wnba.mp3`, `hours-in-silence.mp3`, `3am-on-glenwood.mp3`, `delilah.mp3` and `adore-u.mp3`. Keep the development server local. Vite serves that folder directly, so avoid publishing the development URL or the raw public directory.
 
-The production build includes only the original instrumental `night-shift.mp3`. The private MP3s are ignored by Git, Vercel uploads and the build. For recordings cleared for public playback, configure `PORTFOLIO_MUSIC_BASE` on Vercel with the public HTTPS directory serving those filenames and supporting byte ranges. An unavailable recording falls back to the instrumental.
+The production player is hidden until a public music source is configured. The private MP3s are ignored by Git, Vercel uploads and the build. For recordings cleared for public playback, configure `PORTFOLIO_MUSIC_BASE` on Vercel with the public HTTPS directory serving those filenames and supporting byte ranges.
 
 ## Verification and delivery
 

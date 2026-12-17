@@ -5,28 +5,24 @@ import usePreferences from "#store/preferences";
 // One player for the page lifetime. Closing the panel must never stop playback.
 function createPlayer(audio, tracks, update) {
   let current = 0;
-  let fallback = false;
   let status = "idle";
   let request = 0;
 
   function report(value) {
     status = value;
-    update({ index: current, status, fallback });
+    update({ index: current, status });
   }
 
-  function play(index, useBackup = false) {
+  function play(index) {
     const ticket = ++request;
     current = index;
-    fallback = useBackup;
-    const path = useBackup ? "/music/night-shift.mp3" : tracks[index].source;
-    const url = new URL(path, window.location.href).href;
+    const url = new URL(tracks[index].source, window.location.href).href;
     if (audio.src !== url || audio.error) audio.src = url;
     report("loading");
 
     function fail() {
       if (request !== ticket) return;
-      if (!useBackup && tracks[index].id !== "night-shift") play(index, true);
-      else report("error");
+      report("error");
     }
     audio.onerror = fail;
     audio.play().then(() => {
@@ -53,7 +49,7 @@ function createPlayer(audio, tracks, update) {
         request++;
         audio.pause();
         report("paused");
-      } else play(current, fallback);
+      } else play(current);
     },
     destroy() {
       request++;
@@ -68,7 +64,7 @@ function createPlayer(audio, tracks, update) {
 export function usePlayer() {
   const catalog = usePortfolio("music");
   const tracks = catalog.data?.tracks;
-  const [state, update] = useState({ index: 0, status: "idle", fallback: false });
+  const [state, update] = useState({ index: 0, status: "idle" });
   const player = useRef(null);
   const volume = usePreferences(state => state.volume);
 
@@ -101,7 +97,7 @@ export function usePlayer() {
   }, [volume]);
 
   return {
-    ...catalog, ...state, tracks, track: state.fallback ? { name: "Night Shift", artist: "Portfolio instrumental" } : tracks?.[state.index],
+    ...catalog, ...state, tracks, track: tracks?.[state.index],
     getAudio: () => player.current?.audio,
     select: next => player.current?.play(next),
     skip: step => {

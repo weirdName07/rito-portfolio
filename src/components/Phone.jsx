@@ -12,10 +12,10 @@ export function StatusBar({ now, online, music, toggle }) {
     <div className="status-bar" data-in-app={!!active} onTouchStart={e => { start.current = e.touches[0].clientY; }}
       onTouchEnd={e => { if (e.changedTouches[0].clientY - start.current > 45) toggle("controls"); }}>
       <time>{now.format("h:mm")}</time>
-      <button className="music-toggle island" onClick={music.toggle} aria-label={playing ? "Pause music" : "Play music"}>
+      {music.track ? <button className="music-toggle island" onClick={music.toggle} aria-label={playing ? "Pause music" : "Play music"}>
         {music.track?.cover ? <img alt="" src={music.track.cover} /> : <Music size={16} />}
         {playing ? <AudioLines size={19} /> : <Play size={14} fill="currentColor" />}
-      </button>
+      </button> : <span className="island" aria-hidden="true" />}
       <button className="indicators" aria-label="Control Center" onClick={() => toggle("controls")}>
         {online ? <Wifi size={17} /> : <WifiOff size={17} />}<BatteryFull size={24} />
       </button>
