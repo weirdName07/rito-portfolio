@@ -1,6 +1,6 @@
 # Rito’s portfolio
 
-A React desktop with draggable windows, a Finder view of Rito’s work, and a read-only terminal. Vite serves the frontend. A Vercel Function serves the portfolio content and resolves commands.
+A React portfolio with a windowed desktop and a phone home screen. Browse project case studies in Finder, try the interactive Terminal, or explore the Gallery, About and Contact apps. Vite serves the frontend. A Vercel Function serves the portfolio content and resolves commands.
 
 ## Local development
 
@@ -26,9 +26,10 @@ Tab completes names. Up and down recall previous commands. Ctrl+L clears the scr
 
 ## Content and API
 
-Edit public content in [server/portfolio.js](server/portfolio.js). Project filenames come from project titles. Each project needs a unique slug and a text summary. The public images and PDF are static files in `public/`.
+Edit the file tree, social links, skills and reading list in [server/portfolio.js](server/portfolio.js). The profile, experience timeline, project case studies and featured demo live in [server/profile.js](server/profile.js). Project filenames come from project titles. Each project needs a unique slug and a text summary. The public images and PDF are static files in `public/`.
 
-- `GET /api/portfolio?view=finder` returns the Finder tree.
+- `GET /api/portfolio?view=finder` returns the Finder tree and project case studies.
+- The same GET route accepts the views `contact`, `about`, `gallery` and `safari`.
 - `GET /api/portfolio?view=terminal` returns skills and completion choices.
 - `POST /api/portfolio` accepts JSON such as `{"command":"ls -la","cwd":"/projects"}`. A successful request returns a directory and either output or a command error. Malformed requests return 4xx.
 
@@ -50,4 +51,4 @@ Work on a feature branch and review changes against `main`. GitHub Actions runs 
 
 For deployment, import this repository into Vercel with the repository root as the project root, Vite as the framework, Node 24 and `main` as the production branch. [vercel.json](vercel.json) runs `npm run check` during builds. Browser tests run separately on GitHub. Require the `verify` check in GitHub branch rules to enforce it before merging. Test `ls`, a project summary and the résumé on the branch preview. To roll back, revert the introducing commit on a branch and run the same checks.
 
-See [the initial review](docs/review.md) for outstanding desktop issues.
+See [the release checklist](docs/review.md) for controls, mobile interactions and hosted verification.
