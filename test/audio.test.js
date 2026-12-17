@@ -1,27 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import api from "../api/portfolio.js";
-import { wavResponse } from "../server/wav.js";
+import { includeAsset } from "../server/build-assets.js";
+import { createPlaylist, nightShift } from "../server/music.js";
 
-test("the music catalog uses local audio paths and only accepts track IDs", async () => {
-  const root = "https://example.org/api/portfolio?view=";
-  const { tracks } = await (await api.fetch(new Request(root + "music"))).json();
-  assert.equal(tracks.length, 5);
-  for (const track of tracks) {
-    assert.equal(track.sample, "/api/portfolio?view=audio&track=" + track.id);
-  }
-  assert.equal((await api.fetch(new Request(root + "audio&track=unlisted"))).status, 404);
-  assert.equal((await api.fetch(new Request(root + "audio&track=wnba", {
-    headers: { Range: "bytes=0-12,20-30" },
-  }))).status, 416);
+test("the private catalog only lists files that exist and keeps playback order", () => {
+  const all = createPlaylist("/music/");
+  assert.deepEqual(all.map(item => item.id),
+    ["wnba", "hours-in-silence", "3am-on-glenwood", "delilah", "adore-u"]);
+  for (const track of all) assert.equal(track.source, "/music/" + track.id + ".mp3");
+  assert.deepEqual(createPlaylist("/music", id => id === "adore-u"), [all[4]]);
+  assert.deepEqual(createPlaylist("/music", () => false), [nightShift]);
 });
 
-test("WAV playback accepts byte ranges and rejects invalid offsets", async () => {
-  const audio = new Uint8Array([1, 2, 3, 4]);
-  const response = wavResponse(audio, "bytes=1-2");
-  assert.equal(response.status, 206);
-  assert.equal(response.headers.get("content-range"), "bytes 1-2/4");
-  assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [2,3]);
-  assert.equal(wavResponse(audio, "bytes=8-").status, 416);
-  assert.equal(wavResponse(audio, null).status, 200);
+test("a default production build only includes the portfolio instrumental", () => {
+  assert.deepEqual(createPlaylist(), [nightShift]);
+  for (const { source } of createPlaylist("/music")) assert.equal(includeAsset(source), false);
+  assert.equal(includeAsset("music/new.MP3"), false);
+  assert.equal(includeAsset("music/night-shift.mp3"), true);
+  assert.equal(includeAsset("files/resume-DA.pdf"), true);
+  assert.equal(includeAsset(".DS_Store"), false);
+});
+
+test("an external catalog supports full MP3s without a preview endpoint", () => {
+  const [track] = createPlaylist("https://assets.example.org/catalog/");
+  assert.equal(track.source, "https://assets.example.org/catalog/wnba.mp3");
+  assert.ok(!("sample" in track));
 });

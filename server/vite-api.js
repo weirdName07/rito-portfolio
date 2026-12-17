@@ -1,7 +1,10 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { createPlaylist } from "./music.js";
 import api from "../api/portfolio.js";
 
 // Run the same Web Request handler in Vite dev and preview as in production.
-function mount(server) {
+function mount(server, local = false) {
   server.middlewares.use(async (req, res, next) => {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname !== "/api/portfolio") return next();
@@ -12,7 +15,11 @@ function mount(server) {
         body: req.method === "POST" ? req : undefined,
         duplex: "half",
       });
-      const response = await api.fetch(request);
+      const localMusic = local && req.method === "GET" && url.searchParams.get("view") === "music";
+      const response = localMusic
+        ? Response.json({ tracks: createPlaylist("/music", id => existsSync(join(server.config.publicDir, "music", id + ".mp3"))) },
+          { headers: { "Cache-Control": "no-store" } })
+        : await api.fetch(request);
       res.writeHead(response.status, Object.fromEntries(response.headers));
       res.end(new Uint8Array(await response.arrayBuffer()));
     } catch (error) {
@@ -23,6 +30,6 @@ function mount(server) {
 
 export default {
   name: "portfolio-api",
-  configureServer: mount,
+  configureServer: server => mount(server, true),
   configurePreviewServer: mount,
 };

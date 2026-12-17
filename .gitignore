@@ -28,3 +28,7 @@ dist-ssr
 *.sw?
 playwright-report/
 test-results/
+
+# Personal playback files
+/public/music/*.mp3
+!/public/music/night-shift.mp3

@@ -1,4 +1,3 @@
-import { audioResponse } from "../server/audio.js";
 import { linkPreview } from "../server/link-preview.js";
 import { playlist } from "../server/music.js";
 import { article } from "../server/reading.js";
@@ -20,7 +19,6 @@ export default {
       if (view === "contact") return json({ profile, socials });
       if (view === "about") return json({ profile, featured });
       if (view === "music") return json({ tracks: playlist });
-      if (view === "audio") return audioResponse(params.get("track"), request);
       if (view === "safari") return json({ article, featured, socials, profile });
       if (view === "gallery") return json({ photos: [
         ...locations.about.children.filter(item => item.imageUrl).map(item => ({ url: item.imageUrl, name: item.name })),

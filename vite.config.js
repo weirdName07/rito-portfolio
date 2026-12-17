@@ -1,3 +1,4 @@
+import buildAssets from './server/build-assets.js'
 import siteMeta from './server/site-meta.js'
 import portfolioApi from './server/vite-api.js'
 import { defineConfig } from 'vite'
@@ -7,7 +8,7 @@ import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
 export default defineConfig({
-  plugins: [siteMeta, portfolioApi, react(), tailwindcss()],
+  plugins: [siteMeta, portfolioApi, buildAssets, react(), tailwindcss()],
   resolve: {
     alias: {
       '#components': resolve(dirname(fileURLToPath(import.meta.url)), 'src/components'),
