@@ -72,7 +72,7 @@ function Folders({ locations, studies }) {
             <small>{study.date}</small>
             <h3>{current.name}</h3>
             <p>{study.goal}</p>
-            <ol aria-label="System architecture">{study.flow.map(step => <li key={step}>{step}</li>)}</ol>
+            <ol aria-label="Analysis workflow">{study.flow.map(step => <li key={step}>{step}</li>)}</ol>
             <p>{study.decision}</p>
             {study.repo && <a className="inline-link" href={study.repo} target="_blank" rel="noreferrer">View source on GitHub ↗</a>}
           </article>}

@@ -15,6 +15,6 @@ export function resolveAddress(value) {
 
 export function previewable(address) {
   const { hostname, protocol } = new URL(address);
-  return protocol === "https:" && !["google.com", "youtube.com", "github.com", "linkedin.com", "x.com"]
+  return protocol === "https:" && !["google.com", "youtube.com", "github.com", "linkedin.com", "x.com", "substack.com", "atlas-teal-one.vercel.app"]
     .some(domain => hostname === domain || hostname.endsWith("." + domain));
 }

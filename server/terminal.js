@@ -29,7 +29,7 @@ const help = [
   "Portfolio  about   projects   skills   contact   resume",
   "Session    whoami   date   echo   history   clear   exit   help",
   "Keys       Tab completes a name, ↑/↓ recall commands, Ctrl+L clears",
-  "Try        cd projects   then   ls   then   cat ent<Tab>",
+  "Try        cd projects   then   ls   then   cat cust<Tab>",
 ].join("\n");
 
 const commands = [
@@ -77,7 +77,7 @@ export function runCommand(line, cwd = "/") {
     case "help": return ok(help);
     case "pwd": return ok(cwd);
     case "whoami": return ok("guest");
-    case "coffee": return ok("       (  )\n        )(\n      ┌────┐_\n      │    │ )\n      └────┘\n  One coffee for the curious developer.");
+    case "coffee": return ok("       (  )\n        )(\n      ┌────┐_\n      │    │ )\n      └────┘\n  One coffee for the curious analyst.");
     case "date": return ok(new Date().toUTCString());
     case "echo": return ok(args.join(" "));
     case "sudo": return fail("guest is not in the sudoers file. This portfolio is read-only.");

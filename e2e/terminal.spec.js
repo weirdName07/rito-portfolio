@@ -19,14 +19,14 @@ test("read a real project, recall it and open the same summary in Finder", async
   await expect(last).toContainText("projects/");
   await run("cd projects");
   await run("ls");
-  await expect(last).toContainText("enterprise-rag-web-application.txt");
-  await prompt.fill("cat ent");
+  await expect(last).toContainText("customer-churn-revenue.txt");
+  await prompt.fill("cat cust");
   await prompt.press("Tab");
-  await expect(prompt).toHaveValue("cat enterprise-rag-web-application.txt");
+  await expect(prompt).toHaveValue("cat customer-churn-revenue.txt");
   await prompt.press("Enter");
-  await expect(last).toContainText("25,000+ documents");
+  await expect(last).toContainText("500,000 interaction");
   await prompt.press("ArrowUp");
-  await expect(prompt).toHaveValue("cat enterprise-rag-web-application.txt");
+  await expect(prompt).toHaveValue("cat customer-churn-revenue.txt");
   await run("sudo ls");
   await expect(last).toContainText("read-only");
   await run("clear");
@@ -43,9 +43,9 @@ test("read a real project, recall it and open the same summary in Finder", async
 
   await page.getByRole("button", { name: "Portfolio", exact: true }).click();
   const folder = page.locator("#finder .content");
-  await folder.getByText("Enterprise RAG Web Application").click();
+  await folder.getByText("Customer Churn & Revenue").click();
   await folder.getByText("Project Summary.txt").click();
-  await expect(page.locator("#txtfile")).toContainText("25,000+ documents");
+  await expect(page.locator("#txtfile")).toContainText("500,000 interaction");
 });
 
 test("an interrupted command can be retried without losing the current directory", async ({ page }) => {
@@ -59,5 +59,5 @@ test("an interrupted command can be retried without losing the current directory
   await expect(page.locator(".failure")).toContainText("retry");
   await prompt.press("ArrowUp");
   await prompt.press("Enter");
-  await expect(page.locator(".entry").last()).toContainText("enterprise-rag-web-application.txt");
+  await expect(page.locator(".entry").last()).toContainText("customer-churn-revenue.txt");
 });

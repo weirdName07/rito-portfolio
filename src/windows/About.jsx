@@ -27,7 +27,7 @@ function About() {
         </details>)}
         <h4>{featured.name}</h4><p>{featured.description}</p>
         <div className="actions">
-          <a href={featured.demo} target="_blank" rel="noreferrer">Live demo ↗</a>
+          <a href={featured.demo} target="_blank" rel="noreferrer">Open markets dashboard ↗</a>
           <a href={featured.repo} target="_blank" rel="noreferrer">Source on GitHub ↗</a>
         </div>
       </article>}

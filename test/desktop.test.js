@@ -44,6 +44,6 @@ test("public desktop views return content with case studies for every project", 
 test("social links use the production origin and omit an unknown canonical URL", () => {
   const tags = siteTags("portfolio.example");
   assert.equal(tags.find(t => t.tag === "link").attrs.href, "https://portfolio.example/");
-  assert.ok(tags.some(t => t.attrs.content === "https://portfolio.example/images/portfolio-preview.jpg"));
+  assert.ok(tags.some(t => t.attrs.content === "https://portfolio.example/images/analyst-preview.jpg"));
   assert.ok(siteTags().every(t => t.tag !== "link"));
 });

@@ -2,7 +2,7 @@ import { env } from "node:process";
 
 export function siteTags(domain) {
   const origin = domain ? new URL("https://" + domain).origin : "";
-  const image = origin + "/images/portfolio-preview.jpg";
+  const image = origin + "/images/analyst-preview.jpg";
   const tags = [
     { tag: "meta", attrs: { property: "og:image", content: image } },
     { tag: "meta", attrs: { name: "twitter:image", content: image } },

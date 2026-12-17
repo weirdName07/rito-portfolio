@@ -67,13 +67,15 @@ test("Safari opens web addresses, keeps a fallback and navigates tab history", a
   const address = page.getByRole("textbox", { name: "Search or enter website" });
   await expect(page.getByText("Reading list")).toBeVisible();
   await address.fill("example.org");
-  const pending = context.waitForEvent("page");
+  await page.route("**/api/portfolio?view=preview*", route => route.fulfill({ json: { title: "Example page", embeddable: true } }));
   await address.press("Enter");
+  await expect(page.locator(".link-card")).toContainText("Example page");
+  const pending = context.waitForEvent("page");
+  await page.getByRole("link", { name: /Open in browser/ }).click();
   const site = await pending;
   await expect(site).toHaveURL("https://example.org/");
   await site.close();
   await expect(page.getByRole("link", { name: /Open in browser/ })).toHaveAttribute("href", "https://example.org/");
-  await button(page, "Preview here").click();
   await expect(page.frameLocator("#safari iframe").getByText("Example")).toBeVisible();
   await button(page, "Back").click();
   await expect(address).toHaveValue("");
@@ -87,9 +89,9 @@ test("Safari opens web addresses, keeps a fallback and navigates tab history", a
 
 test("Spotlight finds project studies, settings persist, and apps overlap", async ({ page }) => {
   await page.keyboard.press("Control+k");
-  await page.getByPlaceholder("Search apps and projects").fill("geospatial");
-  await page.locator(".spotlight").getByText(/Real-Time Geospatial/).click();
-  await expect(page.locator(".study")).toContainText("PostGIS");
+  await page.getByPlaceholder("Search apps and projects").fill("financial");
+  await page.locator(".spotlight").getByText(/Financial Reporting/).click();
+  await expect(page.locator(".study")).toContainText("Delta Lake");
   await dock(page, "Gallery").click();
   await page.locator(".library button").first().click();
   await button(page, "Next photo").click();
@@ -126,13 +128,13 @@ test("desktop shortcuts open a session note and the guest screen", async ({ page
   await page.locator("#welcome").click({ button: "right", position: { x: 95, y: 95 } });
   await button(page, "Sticky note").click();
   const note = page.getByRole("textbox", { name: "Sticky note" });
-  await note.fill("Question about the geospatial engine");
+  await note.fill("Question about the financial engine");
   await button(page, "Close note").click();
   await page.keyboard.press("Control+k");
   const search = page.getByPlaceholder("Search apps and projects");
   await search.fill("sticky");
   await search.press("Enter");
-  await expect(note).toHaveValue("Question about the geospatial engine");
+  await expect(note).toHaveValue("Question about the financial engine");
   await button(page, "Control Center").click();
   await button(page, "Lock screen").click();
   await button(page, "Enter as guest").click();
@@ -159,4 +161,54 @@ test("mobile gallery accepts horizontal swipes", async ({ page }) => {
   await viewer.dispatchEvent("touchstart", { touches: [{ identifier: 1, clientX: 275, clientY: 360 }] });
   await viewer.dispatchEvent("touchend", { changedTouches: [{ identifier: 1, clientX: 80, clientY: 360 }] });
   await expect(viewer).toContainText("2 /");
+});
+
+test("all Safari favourites and the reading list have local previews", async ({ page }) => {
+  await dock(page, "Safari").click();
+  const safari = page.locator("#safari");
+  for (const name of ["ATLAS", "GitHub", "LinkedIn"]) {
+    await safari.locator(".favorites").getByRole("button", { name }).click();
+    const img = safari.locator(".site-preview img");
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+    await expect(safari.locator("iframe")).toHaveCount(0);
+    await expect(safari.getByRole("link", { name: /Open in browser/ })).toHaveAttribute("href", /^https:/);
+    await button(page, "Home").click();
+  }
+  await expect(safari.locator(".reading")).toContainText("Rito on Substack");
+  await safari.locator(".reading").click();
+  await expect(safari.locator(".site-preview")).toContainText("Swiggy");
+  await expect(safari.locator(".preview-bar a")).toHaveAttribute("href", /ritorayyy\/note\/p-211441317/);
+});
+
+test("a blocked page still has a preview and browser link", async ({ page }) => {
+  await page.route("**/api/portfolio?view=preview*", route => route.fulfill({
+    json: { title: "Analyst notebook", description: "Ideas and experiments", embeddable: false },
+  }));
+  await dock(page, "Safari").click();
+  const address = page.getByRole("textbox", { name: "Search or enter website" });
+  await address.fill("example.org/entry");
+  await address.press("Enter");
+  await expect(page.locator(".site-preview")).toContainText("Ideas and experiments");
+  await expect(page.locator("#safari iframe")).toHaveCount(0);
+  await expect(page.locator(".preview-bar a")).toHaveAttribute("href", "https://example.org/entry");
+});
+
+test("the welcome screen leads to the analytics projects", async ({ page }) => {
+  await expect(page.locator("#welcome h1")).toHaveText("Portfolio.");
+  await page.locator(".desktop-files").getByText("Projects").click();
+  await page.locator("#finder .content").getByText("Workforce Attrition").click();
+  await expect(page.locator(".study")).toContainText("SHAP");
+});
+
+test("window animations honour the system motion setting", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await dock(page, "Terminal").click();
+  const terminal = page.locator("#terminal");
+  await button(page, "Maximize terminal").click();
+  await expect(terminal).toHaveClass(/maximized/);
+  expect(await terminal.evaluate(el => el.getAnimations().length)).toBe(0);
+  await button(page, "Minimize terminal").click();
+  expect(await terminal.evaluate(el => el.getAnimations().length)).toBe(0);
+  await expect(terminal).toBeHidden();
 });

@@ -8,7 +8,7 @@ test("Tab completion suggests commands, folders and files relative to cwd", () =
   assert.deepEqual(complete("sk", "/", data), ["skills"]);
   assert.deepEqual(complete("cd p", "/", data), ["cd projects/"]);
   assert.deepEqual(complete("cd a", "/", data), []);
-  assert.deepEqual(complete("cat ent", "/projects", data), ["cat enterprise-rag-web-application.txt"]);
+  assert.deepEqual(complete("cat cust", "/projects", data), ["cat customer-churn-revenue.txt"]);
   assert.deepEqual(complete("cat /ab", "/projects", data), ["cat /about.txt"]);
   assert.deepEqual(complete("", "/", data), []);
 });

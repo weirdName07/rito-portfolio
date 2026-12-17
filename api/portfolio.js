@@ -1,5 +1,8 @@
+import { linkPreview } from "../server/link-preview.js";
+import { tracks } from "../server/music.js";
+import { article } from "../server/reading.js";
 import { profile, featured, studies } from "../server/profile.js";
-import { locations, socials, gallery, blogPosts } from "../server/portfolio.js";
+import { locations, socials, gallery } from "../server/portfolio.js";
 import { runCommand, welcome } from "../server/terminal.js";
 
 const MAX_BYTES = 2048;
@@ -9,11 +12,14 @@ const json = (data, status = 200, headers = {}) =>
 export default {
   async fetch(request) {
     if (request.method === "GET") {
-      const view = new URL(request.url).searchParams.get("view");
+      const params = new URL(request.url).searchParams;
+      const view = params.get("view");
+      if (view === "preview") return json(await linkPreview(params.get("site")));
       if (view === "finder") return json({ locations, studies });
       if (view === "contact") return json({ profile, socials });
       if (view === "about") return json({ profile, featured });
-      if (view === "safari") return json({ blogPosts, featured, socials });
+      if (view === "music") return json({ tracks });
+      if (view === "safari") return json({ article, featured, socials, profile });
       if (view === "gallery") return json({ photos: [
         ...locations.about.children.filter(item => item.imageUrl).map(item => ({ url: item.imageUrl, name: item.name })),
         ...gallery.map(photo => ({ url: photo.img, name: "Gallery photo " + photo.id })),
