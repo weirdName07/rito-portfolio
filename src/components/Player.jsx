@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Music, ListMusic, Pause, Play, SkipBack, SkipForward, Volume, Volume1, Volume2, VolumeX } from "lucide-react";
+import { Music, ListMusic, Pause, Play, Rewind, FastForward, Volume, Volume1, Volume2, VolumeX } from "lucide-react";
 import usePreferences from "#store/preferences";
 import Loading from "./Loading";
 
@@ -12,14 +12,34 @@ function VolumeSlider() {
     if (volume > 0) lastVolume.current = volume;
     change({ volume: value });
   }
+  function stretch(event) {
+    const input = event.currentTarget;
+    if (input.parentElement.dataset.dragging !== "true") return;
+    const { left, right } = input.getBoundingClientRect();
+    setVolume(Math.round(100 * Math.min(1, Math.max(0, (event.clientX - left) / (right - left)))));
+    const offset = Math.max(0, left - event.clientX, event.clientX - right);
+    const rail = input.parentElement;
+    rail.style.setProperty("--stretch", String(1.04 + .08 * (1 - Math.exp(-offset / 45))));
+    rail.firstElementChild.style.transformOrigin = event.clientX < left ? "right" : event.clientX > right ? "left" : "center";
+  }
+
   return (
     <div className="volume">
       <button onClick={() => setVolume(volume ? 0 : lastVolume.current)} aria-label={volume ? "Mute" : "Unmute"}>
         <Speaker key={Speaker.displayName} />
       </button>
       <label>
-        <span style={{ width: volume + "%" }} />
+        <span className="rail"><span style={{ width: volume + "%" }} /></span>
         <input type="range" aria-label="Music volume" min="0" max="100" value={volume}
+          onPointerDown={event => {
+            event.preventDefault();
+            event.currentTarget.focus({ preventScroll: true });
+            event.currentTarget.setPointerCapture(event.pointerId);
+            event.currentTarget.parentElement.dataset.dragging = "true";
+            stretch(event);
+          }}
+          onPointerMove={stretch}
+          onLostPointerCapture={event => { event.currentTarget.parentElement.dataset.dragging = "false"; }}
           aria-valuetext={volume + "%"} onChange={event => setVolume(Number(event.target.value))} />
       </label>
       <output>{volume}%</output>
@@ -79,11 +99,11 @@ export default function Player({ music }) {
       </div>
       <Timeline getAudio={getAudio} preview={preview} />
       <div className="transport">
-        <button aria-label="Previous track" onClick={() => skip(-1)}><SkipBack /></button>
-        <button onClick={toggle} aria-busy={loading}>
-          {playing || loading ? <Pause aria-hidden /> : <Play aria-hidden />} {label}
+        <button aria-label="Previous track" onClick={() => skip(-1)}><Rewind /></button>
+        <button onClick={toggle} aria-label={label} aria-busy={loading}>
+          {playing || loading ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
-        <button aria-label="Next track" onClick={() => skip(1)}><SkipForward /></button>
+        <button aria-label="Next track" onClick={() => skip(1)}><FastForward /></button>
       </div>
       <VolumeSlider />
       {status === "error" && <p role="alert">Audio unavailable. Press Play to retry.</p>}

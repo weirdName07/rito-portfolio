@@ -1,3 +1,4 @@
+import { StatusBar } from "./Phone";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { CirclePlay, CirclePause, Search, SlidersHorizontal, Wifi, WifiOff, UserCircle } from "lucide-react";
@@ -24,6 +25,8 @@ export default function Navbar({ toggle, music }) {
   }, []);
 
   return (
+    <>
+    <StatusBar now={now} online={online} music={music} toggle={toggle} />
     <nav className="menubar">
       <button aria-label="Desktop menu" onClick={() => toggle("menu")}><img src="/images/logo.svg" alt="" /></button>
       <strong>Rito’s Portfolio</strong>
@@ -44,5 +47,6 @@ export default function Navbar({ toggle, music }) {
       <button aria-label="Control Center" onClick={() => toggle("controls")}><SlidersHorizontal size={17} /></button>
       <time>{now.format("ddd MMM D  h:mm A")}</time>
     </nav>
+    </>
   );
 }

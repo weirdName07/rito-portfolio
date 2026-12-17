@@ -27,6 +27,7 @@ const setupTextHover = (container, type) => {
 
     const animateLetter = (letter, weight, duration=0.25) => {
         return gsap.to(letter, {
+            overwrite: 'auto',
             duration,
             fontVariationSettings: `'wght' ${weight}`,
             ease: 'power2.out',

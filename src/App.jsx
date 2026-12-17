@@ -30,7 +30,7 @@ function DesktopWindow({ name }) {
 
 export default function App() {
   const [panel, setPanel] = useState(null);
-  const { wallpaper, dark, focus } = usePreferences();
+  const { wallpaper, dark } = usePreferences();
   const [hour, setHour] = useState(() => new Date().getHours());
   useEffect(() => {
     const timer = setInterval(() => setHour(new Date().getHours()), 60000);
@@ -56,8 +56,9 @@ export default function App() {
   }, [panel, active]);
 
   return (
-    <main data-night={hour < 6 || hour >= 18} data-wallpaper={wallpaper} data-dark={dark} data-focus={focus}
+    <main data-night={hour < 6 || hour >= 18} data-wallpaper={wallpaper} data-dark={dark}
       onContextMenu={event => {
+        if (window.innerWidth < 640) return;
         if (event.target.closest(".app-window,button,a,input,.panel")) return;
         event.preventDefault();
         setPanel({ x: event.clientX, y: event.clientY });

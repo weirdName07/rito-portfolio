@@ -113,13 +113,18 @@ test.describe("phone", () => {
     const resume = page.locator(".phone-dock [data-id=resume]");
     await resume.tap();
     await expect(page.locator("#resume canvas").first()).toBeVisible();
-    await button(page, "Minimize resume").tap();
+    await expect(page.locator("#resume .window-controls")).toBeHidden();
+    await button(page, "Go to Home Screen").tap();
     await expect(page.locator("#resume")).toBeHidden();
     await resume.tap();
-    await button(page, "Close resume").tap();
+    await expect(page.locator("#resume")).toBeVisible();
+    await button(page, "Go to Home Screen").tap();
+    await button(page, "Recent apps").tap();
+    await button(page, "Close Resume").tap();
+    await expect(page.locator("#resume")).toHaveCount(0);
     await page.locator(".phone-dock [data-id=contact]").tap();
     await expect(page.locator("#contact a[href^=mailto]")).toBeVisible();
-    await button(page, "Close contact").tap();
+    await button(page, "Go to Home Screen").tap();
     await expect(page.locator(".phone-home")).toBeVisible();
   });
 });
@@ -211,4 +216,41 @@ test("window animations honour the system motion setting", async ({ page }) => {
   await button(page, "Minimize terminal").click();
   expect(await terminal.evaluate(el => el.getAnimations().length)).toBe(0);
   await expect(terminal).toBeHidden();
+});
+
+test("project tour, restored projects and Trash all open the right files", async ({ page }) => {
+  await button(page, "Control Center").click();
+  await button(page, "Project tour").click();
+  await expect(page.locator(".explore h2")).toHaveText("Customer Churn & Revenue");
+  for (let i = 0; i < 3; i++) await button(page, "Next project").click();
+  await expect(page.locator(".explore h2")).toHaveText("ATLAS");
+  await button(page, "Open in Finder").click();
+  await expect(page.locator(".study")).toContainText("Open ATLAS");
+  await button(page, "Back to Work").click();
+  await expect(page.locator("#finder .content button")).toHaveCount(9);
+  await page.getByRole("searchbox", { name: "Search Finder" }).fill("sentinel");
+  await page.locator(".content button").first().click();
+  await expect(page.locator(".study")).toContainText("SENT1NEL");
+  await page.locator(".sidebar").getByText("Trash").click();
+  await page.locator(".content").getByText("perfect-model.txt").click();
+  await expect(page.locator("#txtfile")).toContainText("training data");
+});
+
+test("hidden replies in Spotlight, Finder, Safari and Notes stay local", async ({ page }) => {
+  await page.keyboard.press("Control+k");
+  await page.getByPlaceholder("Search apps and projects").fill("42");
+  await expect(page.locator(".spotlight")).toContainText("the universe");
+  await page.keyboard.press("Escape");
+  await dock(page, "Portfolio").click();
+  await page.getByRole("searchbox", { name: "Search Finder" }).fill("404");
+  await expect(page.locator(".content")).toContainText("Downloads");
+  await dock(page, "Safari").click();
+  const address = page.getByRole("textbox", { name: "Search or enter website" });
+  await address.fill("about:rito");
+  await address.press("Enter");
+  await expect(page.locator("#safari")).toContainText("One more query");
+  await button(page, "Desktop menu").click();
+  await button(page, "Sticky note").click();
+  await page.getByRole("textbox", { name: "Sticky note" }).fill("Hello, World!");
+  await expect(page.locator("#note")).toContainText("warranty");
 });

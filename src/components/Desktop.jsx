@@ -1,5 +1,7 @@
+import { HomeIndicator, AppSwitcher } from "./Phone";
+import Explore from "./Explore";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Focus, Lock, Monitor, Moon, Search, Sun } from "lucide-react";
+import { ChevronRight, ChartSpline, Lock, GalleryHorizontalEnd, Moon, Search, Sun } from "lucide-react";
 import dayjs from "dayjs";
 import { applications, dockApps } from "#constants";
 import useWindowStore from "#store/window";
@@ -17,7 +19,7 @@ function Spotlight({ dismiss }) {
   const results = [
     ...[...dockApps, "about", "note"].map(id => ({ id, name: applications[id][0], icon: "/images/" + applications[id][1] })),
     ...(data?.locations.work.children || []).map(item => ({ ...item, id: "finder", key: "project-" + item.id })),
-  ].filter(item => (item.name + " " + item.id + (item.id === "finder" ? " projects" : "")).toLowerCase().includes(term.toLowerCase().trim()));
+  ].filter(item => (item.name.replace("SENT1NEL", "SENT1NEL Sentinel") + " " + item.id + (item.id === "finder" ? " projects" : "")).toLowerCase().includes(term.toLowerCase().trim()));
 
   function launch(item) {
     if (!item) return;
@@ -45,7 +47,7 @@ function Spotlight({ dismiss }) {
           onClick={() => launch(item)}>
           <img src={item.icon} alt="" />{item.name}<small>{item.key ? "Project" : "Application"}</small>
         </button>)}
-        {!results.length && <p className="p-4">No matches</p>}
+        {!results.length && <p className="p-4">{term.trim() === "42" ? "The answer to life, the universe and everything. Still waiting on the business question." : "No matches"}</p>}
       </div>
     </div>
   );
@@ -56,9 +58,9 @@ function PhoneHome({ toggle }) {
   const today = dayjs();
   const recent = ["txtfile", "imgfile"].filter(id => windows[id].isOpen);
   const icon = id => (
-    <button key={id} onClick={() => openWindow(id)} data-id={id}>
+    <button key={id} aria-label={applications[id][0]} onClick={() => openWindow(id)} data-id={id}>
       <img src={"/images/" + applications[id][1]} alt="" />
-      {applications[id][0]}
+      <span>{({txtfile:"Text",imgfile:"Preview",photos:"Photos",about:"Rito",note:"Notes"})[id] || applications[id][0]}</span>
     </button>
   );
 
@@ -71,24 +73,27 @@ function PhoneHome({ toggle }) {
           <strong>Projects</strong><ChevronRight size={17} /></button>
       </div>
       <div className="phone-grid">
-        {["safari", "photos", "about", "terminal", "note", ...recent].map(icon)}
+        {["photos", "about", "terminal", "note", ...recent].map(icon)}
       </div>
-      <button className="phone-search" onClick={() => toggle("search")}><Search size={15} /> Search</button>
-      <div className="phone-dock">{["finder", "resume", "contact"].map(icon)}</div>
+      <div className="phone-tools">
+        {Object.values(windows).some(win => win.isOpen) && <button className="phone-search" onClick={() => toggle("switcher")}>Recent apps</button>}
+        <button className="phone-search" onClick={() => toggle("search")}><Search size={15} /> Search</button>
+      </div>
+      <div className="phone-dock">{["finder", "safari", "resume", "contact"].map(icon)}</div>
     </div>
   );
 }
 
 function Controls({ music, setPanel }) {
-  const { wallpaper, dark, focus, change } = usePreferences();
+  const { wallpaper, dark, change } = usePreferences();
   return (
     <div className="panel control-center">
       <h2>Control Center</h2>
       <div className="toggles">
         <button aria-pressed={dark} onClick={() => change({ dark: !dark })}>
           {dark ? <Moon /> : <Sun />}Dark mode</button>
-        <button aria-pressed={focus} onClick={() => change({ focus: !focus })}><Focus />Focus</button>
-        <button onClick={() => { useWindowStore.getState().minimizeAll(); setPanel(null); }}><Monitor />Show desktop</button>
+        <button onClick={() => setPanel("lab")}><ChartSpline />Data Lab</button>
+        <button onClick={() => setPanel("tour")}><GalleryHorizontalEnd />Project tour</button>
         <button onClick={() => setPanel("lock")}><Lock />Lock screen</button>
       </div>
       <h3>Wallpaper</h3>
@@ -105,7 +110,7 @@ function Controls({ music, setPanel }) {
 }
 
 function Desktop({ panel, setPanel, toggle }) {
-  const { openWindow, minimizeAll } = useWindowStore();
+  const { openWindow } = useWindowStore();
   const music = usePlayer();
   const popup = useRef(null);
   const dismiss = () => setPanel(null);
@@ -120,8 +125,7 @@ function Desktop({ panel, setPanel, toggle }) {
 
   function menuAction(id) {
     if (id === "controls" || id === "lock") return setPanel(id);
-    if (id === "desktop") minimizeAll();
-    else openWindow(id);
+    openWindow(id);
     dismiss();
   }
 
@@ -136,9 +140,11 @@ function Desktop({ panel, setPanel, toggle }) {
         <button onClick={() => openWindow("about")}><img src="/images/txt.png" alt="" />About me</button>
       </div>
       <PhoneHome toggle={toggle} />
-      {panel && <dialog ref={popup} className="popover" aria-label={panel === "controls" ? "Control Center" : panel === "search" ? "Spotlight" : "Desktop menu"} onCancel={dismiss}
+      <HomeIndicator toggle={toggle} />
+      {panel && <dialog ref={popup} className="popover" aria-label={panel === "switcher" ? "Recent apps" : panel === "lab" ? "Data Lab" : panel === "tour" ? "Project tour" : panel === "controls" ? "Control Center" : panel === "search" ? "Spotlight" : "Desktop menu"} onCancel={dismiss}
         onClick={event => { if (event.target === popup.current && panel !== "lock") dismiss(); }}>
-        {panel === "search" ? <Spotlight dismiss={dismiss} /> :
+        {panel === "switcher" ? <AppSwitcher dismiss={dismiss} /> : ["lab", "tour"].includes(panel) ? <Explore panel={panel} setPanel={setPanel} /> :
+          panel === "search" ? <Spotlight dismiss={dismiss} /> :
           panel === "controls" ? <Controls music={music} setPanel={setPanel} /> :
           panel === "lock" ? (
             <div className="lock-screen">
@@ -151,7 +157,7 @@ function Desktop({ panel, setPanel, toggle }) {
               top: Math.max(6, Math.min(panel.y, innerHeight - 255)),
             } : {}}>
               {[["about", "About Rito"], ["finder", "Open Finder"], ["controls", "Change wallpaper…"],
-                ["note", "Sticky note"], ["desktop", "Show desktop"], ["lock", "Lock screen"]].map(([id, text]) =>
+                ["note", "Sticky note"], ["lock", "Lock screen"]].map(([id, text]) =>
                 <button key={id} onClick={() => menuAction(id)}>{text}</button>)}
             </div>
           )}

@@ -38,7 +38,7 @@ const WindowWrapper = (Component, id) => {
       // Wait until a restored window is visible and no longer inert.
       const frame = requestAnimationFrame(() => {
         if (el.contains(document.activeElement)) return;
-        const input = ["terminal", "safari"].includes(id) && el.querySelector("input");
+        const input = window.innerWidth >= 640 && ["terminal", "safari"].includes(id) && el.querySelector("input");
         (input || el).focus({ preventScroll: true });
       });
       return () => cancelAnimationFrame(frame);
@@ -90,7 +90,7 @@ const WindowWrapper = (Component, id) => {
           onPointerCancel={finish} onLostPointerCapture={finish}
           onFocusCapture={() => focusWindow(id)}
           onDoubleClick={event => {
-            if (event.target.closest(".window-header") && !event.target.closest("button,input,a,.window-controls")) {
+            if (window.innerWidth >= 640 && event.target.closest(".window-header") && !event.target.closest("button,input,a,.window-controls")) {
               toggleMaximize(id);
             }
           }}>

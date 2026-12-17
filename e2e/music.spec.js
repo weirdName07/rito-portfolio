@@ -30,10 +30,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
 });
 
-test("volume, focus, and the five-track player are available in Control Center", async ({ page }) => {
+test("volume, the data lab, and the five-track player are available in Control Center", async ({ page }) => {
   await button(page, "Control Center").click();
-  await button(page, "Focus").click();
-  await expect(page.locator(".desktop-files")).toBeHidden();
+  await button(page, "Data Lab").click();
+  const saved = page.locator(".explore strong");
+  await expect(saved).toContainText("+");
+  await page.locator(".explore input").last().press("End");
+  await expect(saved).toHaveText("+0");
+  await page.locator(".back-controls").click();
   await button(page, "Track list").click();
   await expect(page.locator(".playlist button")).toHaveCount(5);
   await expect(page.locator(".playlist")).toContainText("3AM on Glenwood");
@@ -70,7 +74,7 @@ test("after an autoplay block, the first desktop interaction starts a continuous
   await expect.poll(async () => Number(await seek.inputValue())).toBeGreaterThan(0);
   await button(page, "Previous track").click();
   await expect(music.locator(".track-title")).toContainText("adore u");
-  await expect(music.locator(".transport")).toContainText("Pause");
+  await expect(music.locator(".transport").getByRole("button", { name: "Pause" })).toBeVisible();
   await expect.poll(async () => Number(await seek.inputValue())).toBeGreaterThan(0);
   await seek.press("End");
   await expect(music.locator(".track-title")).toContainText("WNBA");
@@ -82,9 +86,9 @@ test("after an autoplay block, the first desktop interaction starts a continuous
   await page.locator("#welcome").click({ position: { x: 16, y: 120 } });
   await expect(button(page, "Play music")).toBeVisible();
   await button(page, "Control Center").click();
-  await expect(music.locator(".transport")).toContainText("Resume");
+  await expect(music.locator(".transport").getByRole("button", { name: "Resume" })).toBeVisible();
   await music.getByRole("button", { name: "Resume", exact: true }).click();
-  await expect(music.locator(".transport")).toContainText("Pause");
+  await expect(music.locator(".transport").getByRole("button", { name: "Pause" })).toBeVisible();
   expect(context.pages()).toHaveLength(1);
 });
 
@@ -98,5 +102,5 @@ test("when preview requests fail, local music plays instead of skipping the play
   const position = page.getByRole("slider", { name: "Playback position" });
   await expect.poll(async () => Number(await position.inputValue())).toBeGreaterThan(0);
   await button(page, "Pause").click();
-  await expect(music.locator(".transport")).toContainText("Resume");
+  await expect(music.locator(".transport").getByRole("button", { name: "Resume" })).toBeVisible();
 });
