@@ -49,7 +49,12 @@ function VolumeSlider() {
 
 const formatTime = seconds => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 
-function Timeline({ getAudio, preview }) {
+function Cover({ track }) {
+  return track.cover ? <img src={track.cover} alt="" /> :
+    <span aria-hidden="true" className={"record " + track.id}><Music size={18} /></span>;
+}
+
+function Timeline({ getAudio }) {
   const [{ position, duration }, setTime] = useState({ position: 0, duration: 0 });
   useEffect(() => {
     const audio = getAudio();
@@ -75,14 +80,14 @@ function Timeline({ getAudio, preview }) {
           setTime({ position: next, duration });
           getAudio().currentTime = next;
         }} />
-      <span>{duration ? formatTime(duration) : preview ? "0:30" : "–:––"}</span>
+      <span>{duration ? formatTime(duration) : "–:––"}</span>
     </div>
   );
 }
 
 export default function Player({ music }) {
   const [expanded, setExpanded] = useState(false);
-  const { track, status, tracks, skip, toggle, index, select, getAudio, preview } = music;
+  const { track, status, tracks, skip, toggle, index, select, getAudio } = music;
   if (!track) return <Loading {...music} />;
   const playing = status === "playing";
   const loading = status === "loading";
@@ -92,18 +97,18 @@ export default function Player({ music }) {
     <div className="music-card">
       <div className="now-playing">
         <button className="track-title" onClick={toggle} aria-label={label + " " + track.name}>
-          {track.cover ? <img src={track.cover} alt="" /> : <Music />}
+          <Cover track={track} />
           <span><strong>{track.name}</strong><small>{track.artist}</small></span>
         </button>
         {playing && <span className="levels" aria-label="Playing"><i /><i /><i /><i /></span>}
       </div>
-      <Timeline getAudio={getAudio} preview={preview} />
+      <Timeline getAudio={getAudio} />
       <div className="transport">
-        <button aria-label="Previous track" onClick={() => skip(-1)}><Rewind /></button>
+        <button aria-label={tracks.length === 1 ? "Restart track" : "Previous track"} onClick={() => skip(-1)}><Rewind /></button>
         <button onClick={toggle} aria-label={label} aria-busy={loading}>
           {playing || loading ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
-        <button aria-label="Next track" onClick={() => skip(1)}><FastForward /></button>
+        {tracks.length > 1 && <button aria-label="Next track" onClick={() => skip(1)}><FastForward /></button>}
       </div>
       <VolumeSlider />
       {status === "error" && <p role="alert">Audio unavailable. Press Play to retry.</p>}
@@ -111,13 +116,13 @@ export default function Player({ music }) {
         <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-label="Track list">
           <ListMusic /> {expanded ? "Hide tracks" : "Tracks (" + tracks.length + ")"}
         </button>
-        <small>{music.fallback ? "Local music" : preview ? "30-second preview" : "Full track"}</small>
+        <small>{music.fallback ? "Local music" : "Full track"}</small>
       </div>
       {music.fallback && <small>{tracks[index].name} didn’t load. Choose a track to retry.</small>}
       {expanded && <div className="playlist">
-        {tracks.map((item, i) => <button key={item.sample} aria-current={i === index && !music.fallback ? "true" : undefined}
+        {tracks.map((item, i) => <button key={item.id} aria-current={i === index && !music.fallback ? "true" : undefined}
           onClick={() => select(i)}>
-          <img src={item.cover} alt="" /><span>{item.name}<small>{item.artist}</small></span>
+          <Cover track={item} /><span>{item.name}<small>{item.artist}</small></span>
         </button>)}
       </div>}
     </div>

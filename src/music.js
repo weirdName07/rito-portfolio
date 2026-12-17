@@ -5,32 +5,28 @@ import usePreferences from "#store/preferences";
 // One player for the page lifetime. Closing the panel must never stop playback.
 function startPlaylist(audio, tracks, update) {
   let current = 0;
-  const preferred = audio.canPlayType('audio/mp4; codecs="mp4a.40.2"') ? "sample" : "wav";
-  let currentMode = preferred;
+  let fallback = false;
   let status = "idle";
   let request = 0;
   const events = new AbortController();
 
   function report(value) {
     status = value;
-    update({ index: current, status, preview: ["sample", "wav"].includes(currentMode), fallback: currentMode === "fallback" });
+    update({ index: current, status, fallback });
   }
 
-  function play(index, mode = tracks[index].source ? "source" : preferred) {
+  function play(index, useBackup = false) {
     const ticket = ++request;
     current = index;
-    currentMode = mode;
-    const path = mode === "fallback" ? "/music/night-shift.mp3" :
-      mode === "wav" ? tracks[index].sample + "&format=wav" : tracks[index][mode];
+    fallback = useBackup;
+    const path = useBackup ? "/music/night-shift.mp3" : tracks[index].source;
     const url = new URL(path, window.location.href).href;
     if (audio.src !== url || audio.error) audio.src = url;
     report("loading");
 
     function fail() {
       if (request !== ticket) return;
-      if (mode === "source") play(index, preferred);
-      else if (mode === "sample") play(index, "wav");
-      else if (mode === "wav") play(index, "fallback");
+      if (!useBackup && tracks[index].id !== "night-shift") play(index, true);
       else report("error");
     }
     audio.onerror = fail;
@@ -45,7 +41,7 @@ function startPlaylist(audio, tracks, update) {
 
   function unlock(event) {
     if (status !== "waiting" || event.target.closest?.(".music-toggle,.music-card")) return;
-    play(current, currentMode);
+    play(current, fallback);
   }
 
   for (const event of ["click", "keydown", "touchend"]) {
@@ -68,7 +64,7 @@ function startPlaylist(audio, tracks, update) {
         request++;
         audio.pause();
         report("paused");
-      } else play(current, currentMode);
+      } else play(current, fallback);
     },
     destroy() {
       request++;
@@ -84,7 +80,7 @@ function startPlaylist(audio, tracks, update) {
 export function usePlayer() {
   const catalog = usePortfolio("music");
   const tracks = catalog.data?.tracks;
-  const [state, update] = useState({ index: 0, status: "idle", preview: true });
+  const [state, update] = useState({ index: 0, status: "idle", fallback: false });
   const player = useRef(null);
   const volume = usePreferences(state => state.volume);
 
@@ -120,7 +116,10 @@ export function usePlayer() {
     ...catalog, ...state, tracks, track: state.fallback ? { name: "Night Shift", artist: "Portfolio instrumental" } : tracks?.[state.index],
     getAudio: () => player.current?.audio,
     select: next => player.current?.play(next),
-    skip: step => player.current?.play((state.index + step + tracks.length) % tracks.length),
+    skip: step => {
+      if (tracks.length === 1) player.current.audio.currentTime = 0;
+      player.current?.play((state.index + step + tracks.length) % tracks.length);
+    },
     toggle: () => player.current?.toggle(),
   };
 }

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { BatteryFull, Wifi, WifiOff, X, Play, AudioLines } from "lucide-react";
+import { BatteryFull, Music, Wifi, WifiOff, X, Play, AudioLines } from "lucide-react";
 import { applications } from "#constants";
 import useWindowStore, { frontWindow } from "#store/window";
 import "./phone.css";
@@ -13,7 +13,7 @@ export function StatusBar({ now, online, music, toggle }) {
       onTouchEnd={e => { if (e.changedTouches[0].clientY - start.current > 45) toggle("controls"); }}>
       <time>{now.format("h:mm")}</time>
       <button className="music-toggle island" onClick={music.toggle} aria-label={playing ? "Pause music" : "Play music"}>
-        {music.track?.cover ? <img alt="" src={music.track.cover} /> : <span />}
+        {music.track?.cover ? <img alt="" src={music.track.cover} /> : <Music size={16} />}
         {playing ? <AudioLines size={19} /> : <Play size={14} fill="currentColor" />}
       </button>
       <button className="indicators" aria-label="Control Center" onClick={() => toggle("controls")}>

@@ -145,3 +145,12 @@
 .explore label { display: block; margin-block: 15px; }
 .explore b { float: right; }
 .explore input { width: 100%; display: block; accent-color: var(--blue); margin-top: 6px; }
+
+.music-card .record {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 7px;
+  flex: none; color: white; background: linear-gradient(145deg,#1c2938,#b97e4b);
+}
+.music-card .record:is(.hours-in-silence,.\33 am-on-glenwood) { background: linear-gradient(135deg,#440737,#f0878e); }
+.music-card .record.delilah { background: linear-gradient(140deg,#1453a5,#35c0d4); }
+.music-card .record.adore-u { background: linear-gradient(150deg,#003751,#ebb141); }
+.playlist .record { width: 34px; height: 34px; }

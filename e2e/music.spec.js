@@ -1,9 +1,14 @@
+import { createPlaylist } from "../server/music.js";
 import { Buffer } from "node:buffer";
 import { test, expect } from "@playwright/test";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
+const library = createPlaylist("/music");
+const personalFiles = /\/music\/(?!night-shift)[\w-]+\.mp3$/;
+
 test.beforeEach(async ({ page }) => {
+  await page.route("**/api/portfolio?view=music", route => route.fulfill({ json: { tracks: library } }));
   // An eight-second 8 kHz mono WAV exercises actual decoding in CI without an external service.
   const samples = 64000;
   const wav = Buffer.alloc(44 + samples, 128);
@@ -19,7 +24,7 @@ test.beforeEach(async ({ page }) => {
   wav.writeUInt16LE(8, 34);
   wav.write("data", 36);
   wav.writeUInt32LE(samples, 40);
-  await page.route("**/api/portfolio?view=audio*", route => {
+  await page.route(personalFiles, route => {
     const range = route.request().headers().range;
     const start = Number(range?.match(/bytes=(\d+)-/)?.[1] || 0);
     return route.fulfill({
@@ -70,6 +75,7 @@ test("after an autoplay block, the first desktop interaction starts a continuous
   const music = page.locator(".music-card");
   const seek = page.getByRole("slider", { name: "Playback position" });
   await expect(music.locator("a,input[type=file]")).toHaveCount(0);
+  await expect(music).toContainText("Full track");
   await expect(music.locator(".track-title")).toContainText("WNBA");
   await expect.poll(async () => Number(await seek.inputValue())).toBeGreaterThan(0);
   await button(page, "Previous track").click();
@@ -92,8 +98,8 @@ test("after an autoplay block, the first desktop interaction starts a continuous
   expect(context.pages()).toHaveLength(1);
 });
 
-test("when preview requests fail, local music plays instead of skipping the playlist", async ({ page }) => {
-  await page.route("**/api/portfolio?view=audio*", route => route.abort());
+test("when MP3 requests fail, local music plays instead of skipping the playlist", async ({ page }) => {
+  await page.route(personalFiles, route => route.abort());
   await page.reload();
   await button(page, "Control Center").click();
   const music = page.locator(".music-card");
@@ -103,4 +109,18 @@ test("when preview requests fail, local music plays instead of skipping the play
   await expect.poll(async () => Number(await position.inputValue())).toBeGreaterThan(0);
   await button(page, "Pause").click();
   await expect(music.locator(".transport").getByRole("button", { name: "Resume" })).toBeVisible();
+});
+
+test("the public build can play the bundled music without private files", async ({ page }) => {
+  await page.unroute("**/api/portfolio?view=music");
+  await page.unroute(personalFiles);
+  await page.reload();
+  await button(page, "Control Center").click();
+  const panel = page.locator(".music-card");
+  await expect(panel).toContainText("Night Shift");
+  await expect(panel).toContainText("Full track");
+  await expect.poll(async () => Number(await panel.locator(".timeline input").inputValue())).toBeGreaterThan(0);
+  await expect(panel.getByRole("button", { name: "Next track" })).toHaveCount(0);
+  await button(page, "Restart track").click();
+  await expect(button(page, "Pause")).toBeVisible();
 });

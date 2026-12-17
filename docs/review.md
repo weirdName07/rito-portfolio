@@ -12,6 +12,8 @@
 
 ## Hosting checks
 
+Check that `dist/music/` contains only `night-shift.mp3` and that the production music catalog matches the approved sources. Verify the PDF redactions on the deployed preview.
+
 Use a Vercel branch preview to test the real function and asset routes. Request `/api/portfolio?view=finder`, run a Terminal command, and open the PDF. Check that canonical and share URLs point to the production domain. The build reads `VERCEL_PROJECT_PRODUCTION_URL` and omits the canonical tag when that variable is unavailable.
 
 The desktop pointer is scoped to the page. Inputs, resize handles, embedded websites and browser chrome can use their own cursors. Browser tests run in Chromium and emulate phone viewports. For a release, also check real iOS Safari, macOS keyboard shortcuts, and external destinations after deployment.

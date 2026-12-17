@@ -40,9 +40,11 @@ Vite development and preview use the same handler as Vercel via [server/vite-api
 
 ## Music
 
-The playlist starts automatically when the browser permits audio, or on the first ordinary page interaction. The menu bar has a pause button. Control Center handles track selection, seeking, volume and mute. The five-track catalog in [server/music.js](server/music.js) defaults to streamed previews and loops continuously. The audio endpoint only accepts catalog IDs. It forwards the preview with range support and can return stereo PCM for browsers without AAC support. If the preview is unavailable, the same player identifies and plays the original local instrumental in `public/music/night-shift.mp3`.
+The player starts automatically when allowed or on the first interaction. Control Center supports seeking, playlist navigation, volume and mute. The menu bar pauses music without opening the panel.
 
-To serve your own licensed recordings, set `PORTFOLIO_MUSIC_BASE` to the HTTPS directory or public path containing `wnba.mp3`, `hours-in-silence.mp3`, `3am-on-glenwood.mp3`, `delilah.mp3` and `adore-u.mp3`. Use a public origin that supports byte ranges. Missing files fall back to the matching preview.
+Local development detects full tracks in `public/music/` named `wnba.mp3`, `hours-in-silence.mp3`, `3am-on-glenwood.mp3`, `delilah.mp3` and `adore-u.mp3`. Keep the development server local. Vite serves that folder directly, so avoid publishing the development URL or the raw public directory.
+
+The production build includes only the original instrumental `night-shift.mp3`. The private MP3s are ignored by Git, Vercel uploads and the build. For recordings cleared for public playback, configure `PORTFOLIO_MUSIC_BASE` on Vercel with the public HTTPS directory serving those filenames and supporting byte ranges. An unavailable recording falls back to the instrumental.
 
 ## Verification and delivery
 
