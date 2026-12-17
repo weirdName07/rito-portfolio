@@ -1,64 +1,98 @@
+import { useState } from "react";
+import { ChevronLeft, Search } from "lucide-react";
 import { WindowControls } from "#components";
-import { locations } from "#constants";
-import WindowWrapper from "#hoc/WindowWrapper.jsx";
+import WindowWrapper from "#hoc/WindowWrapper";
 import useLocationStore from "#store/location";
 import useWindowStore from "#store/window";
-import clsx from "clsx";
-import { Search } from "lucide-react";
+import Loading from "#components/Loading";
+import { usePortfolio } from "../hooks/usePortfolio";
 
-const Finder = () => {
-    const {openWindow} = useWindowStore();
-  const {activeLocation, setActiveLocation} = useLocationStore();
+const keyOf = item => item.type || "project-" + item.id;
 
-  const openItem = (item) => {
-    if(item.fileType === 'pdf') return openWindow("resume");
-    if(item.kind === 'folder') return setActiveLocation(item);
-    if(['fig', 'url'].includes(item.fileType) && item.href) return window.open(item.href, "blank");
-    
-    openWindow(`${item.fileType}${item.kind}`, item);
-  };
+function Folders({ locations, studies }) {
+  const openWindow = useWindowStore(state => state.openWindow);
+  const { activeKey, setActiveKey } = useLocationStore();
+  const [query, setQuery] = useState("");
+  const favorites = Object.values(locations);
+  const projects = locations.work.children;
+  const current = [...favorites, ...projects].find(item => keyOf(item) === activeKey) || locations.work;
+  const study = !current.type && studies[current.id];
+  const results = query.trim() ? [...projects, ...locations.about.children, ...locations.resume.children]
+    .filter(item => item.name.replace("SENT1NEL", "SENT1NEL Sentinel").toLowerCase().includes(query.toLowerCase().trim())) : current.children;
 
-  const renderList = (name, items) => (
-    <div>
-        <h3>{name}</h3>
-        <ul>
-        {items.map((item) => (
-            <li key={item.id} onClick={() =>
-                setActiveLocation(item)} className={clsx(
-                item.id === activeLocation.id ? "active" : "not-active"
-            )}>
-                <img src={item.icon} className="w-4" alt={item.name} />
-                <p className="text-sm font-medium truncate">{item.name}</p>
-            </li>
+  function openItem(item) {
+    setQuery("");
+    if (item.kind === "folder") return setActiveKey(keyOf(item));
+    if (item.fileType === "pdf") return openWindow("resume");
+    openWindow(item.fileType + "file", item);
+  }
+
+  function list(title, items) {
+    return (
+      <div>
+        <h3>{title}</h3>
+        {items.map(item => (
+          <button key={keyOf(item)} onClick={() => openItem(item)}
+            title={item.name} aria-current={item === current ? "page" : undefined}>
+            <img src={item.icon} alt="" /><span>{item.name}</span>
+          </button>
         ))}
-        </ul>
-  </div>
-  );
+      </div>
+    );
+  }
 
-  return <>
-  <div id="window-header">
-    <WindowControls target="finder" />
-    <Search className="icon" />
-  </div>
-
-  <div className="bg-white flex h-full">
-    <div className="sidebar">
-        {renderList("Favourites", Object.values(locations))}
-        {renderList("Work", locations.work.children)}
+  return (
+    <div className="finder-body">
+      <div className="sidebar">
+        {list("Favourites", favorites)}
+        {list("Work", projects)}
+      </div>
+      <div className="files">
+        <div className="file-tools">
+          <button onClick={() => openItem(locations.work)} disabled={current === locations.work && !query} aria-label="Back to Work">
+            <ChevronLeft size={18} />
+          </button>
+          <b>{query ? "Results" : current.name}</b>
+          <label><Search size={15} /><input type="search" placeholder="Search" aria-label="Search Finder"
+            value={query} onChange={event => setQuery(event.target.value)} /></label>
+        </div>
+        <div className="scroll-pane" key={activeKey}>
+          <ul className="content" aria-label={current.name}>
+            {results.map(item => (
+              <li key={item.name}>
+                <button onClick={() => openItem(item)}>
+                  <img src={item.icon} alt="" />
+                  <span>{item.name}</span>
+                </button>
+              </li>
+            ))}
+            {!results.length && <li className="col-span-full">{query.trim() === "404" ? "404 • The file you’re looking for was last seen in Downloads." : query ? "No matches" : "Folder is empty"}</li>}
+          </ul>
+          {study && !query && <article className="study">
+            <small>{study.date}</small>
+            <h3>{current.name}</h3>
+            <p>{study.goal}</p>
+            <ol aria-label="Analysis workflow">{study.flow.map(step => <li key={step}>{step}</li>)}</ol>
+            <p>{study.decision}</p>
+            {study.demo && <a className="inline-link mr-4" href={study.demo} target="_blank" rel="noreferrer">Open {study.name} ↗</a>}
+            {study.repo && <a className="inline-link" href={study.repo} target="_blank" rel="noreferrer">View source on GitHub ↗</a>}
+          </article>}
+        </div>
+      </div>
     </div>
-  
-    <ul className="content">
-        {activeLocation?.children.map((item) => (
-            <li key={item.id} className={item.position} onClick={() => openItem(item)}>
-                <img src={item.icon} alt={item.name} />
-                <p>{item.name}</p>
-            </li>
-        ))}
-    </ul>
-  </div>
-  </>
-};
+  );
+}
+
+function Finder() {
+  const view = usePortfolio("finder");
+  const key = useLocationStore(state => state.activeKey);
+  return (
+    <>
+      <div className="window-header"><WindowControls target="finder" /><h2>Finder</h2></div>
+      {view.data ? <Folders key={key} {...view.data} /> : <Loading {...view} />}
+    </>
+  );
+}
 
 const FinderWindow = WindowWrapper(Finder, "finder");
-
 export default FinderWindow;

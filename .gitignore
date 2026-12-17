@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+.vercel
 
 # Editor directories and files
 .vscode/*
@@ -22,3 +26,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+playwright-report/
+test-results/
+
+# Publish only the selected playlist
+/public/music/*.mp3
+!/public/music/wnba.mp3
+!/public/music/hours-in-silence.mp3
+!/public/music/3am-on-glenwood.mp3
+!/public/music/delilah.mp3
+!/public/music/adore-u.mp3

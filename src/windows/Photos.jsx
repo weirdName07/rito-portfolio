@@ -1,0 +1,46 @@
+import { useRef, useState } from "react";
+import WindowWrapper from "#hoc/WindowWrapper";
+import { WindowControls } from "#components";
+import Loading from "#components/Loading";
+import { usePortfolio } from "../hooks/usePortfolio";
+import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
+
+function Photos() {
+  const view = usePortfolio("gallery");
+  const photos = view.data?.photos;
+  const [index, setIndex] = useState(null);
+  const touch = useRef(0);
+  const shift = amount => setIndex(i => (i + amount + photos.length) % photos.length);
+
+  return (
+    <>
+      <div className="window-header"><WindowControls target="photos" /><h2>Gallery</h2>
+        {index !== null && <button aria-label="All photos" onClick={() => setIndex(null)}><LayoutGrid size={18} /></button>}
+      </div>
+      {!photos ? <Loading {...view} /> : index === null ? (
+        <div className="scroll-pane library">
+          {photos.map((photo, i) => <button key={photo.url} onClick={() => setIndex(i)}>
+            <img src={photo.url} alt={photo.name} loading="lazy" />
+          </button>)}
+        </div>
+      ) : (
+        <div className="viewer" onTouchStart={event => { touch.current = event.touches[0].clientX; }}
+          onTouchEnd={event => {
+            const delta = event.changedTouches[0].clientX - touch.current;
+            if (Math.abs(delta) > 55) shift(delta < 0 ? 1 : -1);
+          }} onKeyDown={e => {
+          if (e.key === "ArrowLeft") shift(-1);
+          if (e.key === "ArrowRight") shift(1);
+        }}>
+          <button autoFocus aria-label="Previous photo" onClick={() => shift(-1)}><ChevronLeft /></button>
+          <img src={photos[index].url} alt={photos[index].name} />
+          <button aria-label="Next photo" onClick={() => shift(1)}><ChevronRight /></button>
+          <small>{index + 1} / {photos.length}</small>
+        </div>
+      )}
+    </>
+  );
+}
+
+const PhotosWindow = WindowWrapper(Photos, "photos");
+export default PhotosWindow;

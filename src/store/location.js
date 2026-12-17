@@ -1,29 +1,17 @@
 import { create } from "zustand";
-import { immer } from "zustand/middleware/immer";
 import { persist } from "zustand/middleware";
-import { locations } from "#constants";
 
-const DEFAULT_LOCATION = locations.work;
-
-const useLocationStore = create(
-    persist(
-        immer((set) => ({
-            activeLocation: DEFAULT_LOCATION,
-            setActiveLocation: (location = null) =>
-                set((state) => {
-                    state.activeLocation = location;
-                }),
-
-            resetActiveLocation: () =>
-                set((state) => {
-                    state.activeLocation = DEFAULT_LOCATION;
-                }),
-        })),
-        {
-            name: "macos-portfolio-location-store",
-            partialize: (state) => ({ activeLocation: state.activeLocation }),
-        },
-    ),
-);
+// Remember navigation without storing copies of server documents.
+const useLocationStore = create(persist(
+  set => ({
+    activeKey: "work",
+    setActiveKey: activeKey => set({ activeKey }),
+  }),
+  {
+    name: "macos-portfolio-location-store",
+    version: 1,
+    migrate: previous => ({ activeKey: previous.activeLocation?.type || "work" }),
+  },
+));
 
 export default useLocationStore;

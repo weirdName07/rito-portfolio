@@ -12,11 +12,11 @@ const Image = () => {
 
     return (
         <>
-            <div id="window-header">
+            <div className="window-header">
                 <WindowControls target="imgfile" />
                 <h2>{name}</h2>
             </div>
-            <div className="p-2 bg-black h-[calc(100%-3rem)] flex items-center justify-center">
+            <div className="image-view">
                 {imageUrl && (
                     <img
                         src={imageUrl}

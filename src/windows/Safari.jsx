@@ -1,169 +1,110 @@
 import WindowControls from "#components/WindowControls";
 import WindowWrapper from "#hoc/WindowWrapper";
-import { ChevronLeft, ChevronRight, Plus, Search, Share, ExternalLink } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search, House, X, Globe } from "lucide-react";
 import { useState, useRef } from "react";
+import { usePortfolio } from "../hooks/usePortfolio";
+import Loading from "#components/Loading";
+import SitePreview from "./SitePreview";
+import { resolveAddress } from "./address";
 
-const makeId = () => Math.random().toString(36).slice(2, 9);
+function StartPage({ visit, content }) {
+  const { article, featured, socials } = content;
+  return (
+    <div className="scroll-pane start-page">
+      <h3>Favourites</h3>
+      <div className="favorites">
+        {[...socials, { text: featured.name, link: featured.demo }].map(site => (
+          <button key={site.text} onClick={() => visit(site.link)}>
+            <span>{site.icon ? <img src={site.icon} alt="" /> : <Globe />}</span>{site.text}
+          </button>
+        ))}
+      </div>
+      <h3>Reading list</h3>
+      <button className="reading" onClick={() => visit(article.link)}>
+        <img src={article.image} alt="" />
+        <span>
+          <small>{article.author} on Substack · {article.date}</small>
+          <strong>{article.title}</strong>
+          <span>Preview article →</span>
+        </span>
+      </button>
+    </div>
+  );
+}
 
-const Safari = () => {
-  const iframeRef = useRef(null);
-  const [tabs, setTabs] = useState([
-    { id: makeId(), title: "Google", url: "https://www.google.com", external: false },
-  ]);
-  const [activeId, setActiveId] = useState(tabs[0].id);
-  const [input, setInput] = useState(tabs[0].url);
+const blank = id => ({ id, pages: [""], index: 0 });
+const label = tab => tab.pages[tab.index] ? (new URL(tab.pages[tab.index]).hostname || "About Rito") : "Start Page";
 
-  const activeTab = tabs.find((t) => t.id === activeId) || tabs[0];
+function Safari() {
+  const [tabs, setTabs] = useState([blank(1)]);
+  const next = useRef(2);
+  const [id, setId] = useState(1);
+  const [input, setInput] = useState("");
+  const [error, setError] = useState(false);
+  const view = usePortfolio("safari");
+  const address = useRef(null);
+  const tab = tabs.find(item => item.id === id);
+  const url = tab.pages[tab.index];
 
-  const addTab = (url = "about:blank") => {
-    const id = makeId();
-    const newTab = { id, title: url, url, external: false };
-    setTabs((s) => [...s, newTab]);
-    setActiveId(id);
-    setInput(url);
-  };
-
-  const closeTab = (id) => {
-    const newTabs = tabs.filter((t) => t.id !== id);
-    if (newTabs.length === 0) {
-      // create a new blank tab instead of leaving none
-      const nid = makeId();
-      const blank = { id: nid, title: "New Tab", url: "about:blank", external: false };
-      setTabs([blank]);
-      setActiveId(nid);
-      setInput(blank.url);
-      return;
-    }
-
-    setTabs(newTabs);
-    if (id === activeId) {
-      setActiveId(newTabs[0].id);
-      setInput(newTabs[0].url);
-    }
-  };
-
-  const isBlockedDomain = (host) => {
-    const blocked = [
-      "google.com",
-      "www.google.com",
-      "youtube.com",
-      "www.youtube.com",
-      "accounts.google.com",
-      "linkedin.com",
-      "www.linkedin.com",
-      "github.com",
-      "www.github.com",
-    ];
-    return blocked.some((b) => host.includes(b));
-  };
-
-  const navigate = (url) => {
-    let final = url;
-    if (!/^https?:\/\//i.test(url)) final = `https://${url}`;
-
-    try {
-      const host = new URL(final).host;
-      if (isBlockedDomain(host)) {
-        // Open in real browser when site disallows framing
-        window.open(final, "_blank");
-        // mark tab as external and update url
-        setTabs((s) => s.map((t) => (t.id === activeId ? { ...t, url: final, external: true } : t)));
-        setInput(final);
-        return;
-      }
-    } catch (e) {
-      // ignore URL parse errors
-    }
-
-    setTabs((s) => s.map((t) => (t.id === activeId ? { ...t, url: final, external: false } : t)));
-    setInput(final);
-  };
-
-  const onGo = () => {
-    const url = input.trim();
-    navigate(url);
-  };
+  function select(item) {
+    setId(item.id);
+    setInput(item.pages[item.index]);
+    setError(false);
+  }
+  function replace(item) {
+    setTabs(tabs.map(old => old.id === item.id ? item : old));
+    select(item);
+  }
+  function visit(value) {
+    const target = value.trim().toLowerCase() === "about:rito" ? "about:rito" : resolveAddress(value);
+    if (target === null) return setError(true);
+    const pages = [...tab.pages.slice(0, tab.index + 1), target];
+    replace({ ...tab, pages, index: pages.length - 1 });
+  }
+  function add() {
+    const item = blank(next.current++);
+    setTabs([...tabs, item]);
+    select(item);
+    address.current.focus();
+  }
+  function close(item) {
+    const others = tabs.filter(old => old !== item);
+    if (!others.length) others.push(blank(next.current++));
+    setTabs(others);
+    if (item === tab) select(others.at(-1));
+  }
 
   return (
     <>
-      <div id="window-header">
+      <div className="window-header">
         <WindowControls target="safari" />
-
-        <div className="flex items-center gap-2 ml-4">
-          <ChevronLeft className="icon" />
-          <ChevronRight className="icon" />
-        </div>
-
-        <div className="flex-1 flex-col">
-          <div className="tabs flex items-center gap-2 overflow-x-auto max-w-full">
-            {tabs.map((t) => (
-              <div
-                key={t.id}
-                className={`inline-flex items-center gap-2 px-3 py-1 rounded-md cursor-pointer ${t.id === activeId ? "bg-white/70" : "bg-transparent"}`}
-                onClick={() => {
-                  setActiveId(t.id);
-                  setInput(t.url);
-                }}
-              >
-                <span className="text-sm">{t.title.length > 20 ? t.title.slice(0, 18) + "…" : t.title}</span>
-                <button
-                  className="ml-2 text-xs"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    closeTab(t.id);
-                  }}
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
-            <button className="icon" onClick={() => addTab("https://www.google.com")} title="New tab">
-              <Plus />
-            </button>
-          </div>
-
-          <div className="search mt-2 flex items-center gap-2 bg-white/10 rounded px-3 py-1">
-            <Search className="icon" />
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && onGo()}
-              className="flex-1 bg-transparent outline-none placeholder:text-sm text-black"
-            />
-            <button className="px-3 py-1 bg-white/20 rounded" onClick={onGo}>
-              Go
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Share className="icon" />
-        </div>
+        <h2>Safari</h2>
+        <button onClick={add} aria-label="New tab"><Plus size={18} /></button>
       </div>
-
-      <div className="browser-window bg-white p-2">
-        {activeTab?.external ? (
-          <div className="p-6 text-center">
-            <p className="mb-3">This site cannot be embedded. It was opened in a new browser tab.</p>
-            <a href={activeTab.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded">
-              Open Link <ExternalLink size={14} />
-            </a>
-          </div>
-        ) : (
-          <iframe
-            ref={iframeRef}
-            src={activeTab?.url}
-            title={activeTab?.title}
-            className="w-full h-[60vh] border-none"
-            sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
-          />
-        )}
+      <div className="toolbar">
+        <button aria-label="Back" disabled={!tab.index} onClick={() => replace({ ...tab, index: tab.index - 1 })}><ChevronLeft size={18} /></button>
+        <button aria-label="Forward" disabled={tab.index === tab.pages.length - 1} onClick={() => replace({ ...tab, index: tab.index + 1 })}><ChevronRight size={18} /></button>
+        <button aria-label="Home" onClick={() => visit("")}><House size={17} /></button>
+        <form onSubmit={event => { event.preventDefault(); visit(input); }}>
+          <Search size={15} />
+          <input ref={address} aria-label="Search or enter website" placeholder="Search or enter website"
+            type="text" autoComplete="off" autoCapitalize="off" onFocus={e => e.target.select()}
+            value={input} onChange={e => { setInput(e.target.value); setError(false); }} />
+          <button type="submit" title="Preview website">Go</button>
+        </form>
       </div>
+      <div className="tabs">
+        {tabs.map(item => <div key={item.id} data-selected={item === tab}>
+          <button aria-pressed={item === tab} onClick={() => select(item)}>{label(item)}</button>
+          <button aria-label={"Close tab " + label(item)} onClick={() => close(item)}><X size={14} /></button>
+        </div>)}
+      </div>
+      {error && <p role="alert" className="p-3">Enter a valid HTTP or HTTPS address.</p>}
+      {!view.data ? <Loading {...view} /> : !url ? <StartPage visit={visit} content={view.data} /> :
+        url === "about:rito" ? <article className="article-preview scroll-pane"><small>Internal report · 3 AM</small><h3>One more query.</h3><p>Queries run since “one more query” — 47.</p><p>Root cause — a trailing space.</p><p>Recommendation — go to bed.</p></article> : <SitePreview key={url} url={url} content={view.data} />}
     </>
   );
-};
+}
 
 const SafariWindow = WindowWrapper(Safari, "safari");
-
 export default SafariWindow;

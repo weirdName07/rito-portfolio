@@ -1,112 +1,44 @@
-import { useRef } from 'react';
-import { Tooltip } from 'react-tooltip';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { dockApps } from '#constants/index.js';
-import useWindowStore from '#store/window.js';
+import { useRef } from "react";
+import { Tooltip } from "react-tooltip";
+import gsap from "gsap";
+import { applications, dockApps } from "#constants";
+import useWindowStore from "#store/window";
 
-const Dock = () => {
-  const { openWindow, closeWindow, windows } = useWindowStore();
+export default function Dock() {
+  const { openWindow, windows } = useWindowStore();
   const dockRef = useRef(null);
+  const extra = Object.keys(windows).filter(id => windows[id].isOpen && !dockApps.includes(id));
 
-  useGSAP(
-    () => {
-      const dock = dockRef.current;
-      if (!dock) return;
-
-      const icons = dock.querySelectorAll('.dock-icon');
-
-      const animateIcons = (mouseX) => {
-        const { left } = dock.getBoundingClientRect();
-
-        icons.forEach((icon) => {
-          const { left: iconLeft, width } = icon.getBoundingClientRect();
-          const center = iconLeft - left + width / 2;
-          const distance = Math.abs(mouseX - center);
-
-          const intensity = Math.exp(-(distance ** 2.5) / 750);
-
-          gsap.to(icon, {
-            scale: 1 + 0.25 * intensity,
-            y: -15 * intensity,
-            duration: 0.2,
-            ease: 'power1.out',
-          });
-        });
-      };
-
-      const handleMouseMove = (e) => {
-        const { left } = dock.getBoundingClientRect();
-        animateIcons(e.clientX - left);
-      };
-
-      const resetIcons = () => {
-        icons.forEach((icon) => {
-          gsap.to(icon, {
-            scale: 1,
-            y: 0,
-            duration: 0.3,
-            ease: 'power1.out',
-          });
-        });
-      };
-
-      dock.addEventListener('mousemove', handleMouseMove);
-      dock.addEventListener('mouseleave', resetIcons);
-
-      return () => {
-        dock.removeEventListener('mousemove', handleMouseMove);
-        dock.removeEventListener('mouseleave', resetIcons);
-      };
-    },
-    { scope: dockRef } 
-  );
-
-  const toggleApp = (app) => {
-    if (!app.canOpen) return;
-
-    const window = windows[app.id];
-
-    if (!window) {
-      console.error(`No window configuration found for app ID: ${app.id}`);
-      return;
+  function magnify(event) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
+    for (const icon of dockRef.current.querySelectorAll(".dock-icon")) {
+      const { left, width } = icon.getBoundingClientRect();
+      const distance = event ? event.clientX - left - width / 2 : Infinity;
+      const intensity = Math.exp(-(distance ** 2) / 2700);
+      gsap.to(icon.querySelector("img"), {
+        scale: 1 + 0.33 * intensity, y: -10 * intensity, duration: 0.18, overwrite: "auto",
+      });
     }
-    if (window.isOpen) {
-      closeWindow(app.id);
-    } else {
-      openWindow(app.id);
-    }
-    console.log(windows);
-  };
+  }
 
   return (
-    <section id="dock">
-      <div ref={dockRef} className="dock-container">
-        {dockApps.map(({ id, name, icon, canOpen }) => (
-          <div key={id} className="relative flex justify-center">
-            <button
-              type="button"
-              className="dock-icon"
-              aria-label={name}
-              data-tooltip-id="dock-tooltip"
-              data-tooltip-content={name}
-              data-tooltip-delay-show={150}
-              disabled={!canOpen}
-              onClick={() => toggleApp({ id, canOpen })}
-            >
-              <img
-                src={`/images/${icon}`}
-                alt={name}
-                loading="lazy"
-                className={canOpen ? '' : 'opacity-60'}
-              />
+    <section id="dock" aria-label="Dock">
+      <div ref={dockRef} className="dock-container" onMouseMove={magnify} onMouseLeave={() => magnify(null)}>
+        {[...dockApps, ...extra].map(id => {
+          const [name, icon] = applications[id];
+          const win = windows[id];
+          return (
+            <button key={id} type="button" className="dock-icon" data-id={id}
+              data-running={win.isOpen} data-hidden={win.minimized}
+              aria-label={name} data-tooltip-id="dock-tooltip"
+              data-tooltip-content={win.minimized ? "Restore " + name : name}
+              data-tooltip-delay-show={200} onClick={() => openWindow(id)}>
+              <img src={"/images/" + icon} alt="" draggable="false" />
             </button>
-          </div>
-        ))}
-        <Tooltip id="dock-tooltip" place="top" className="tooltip" />
+          );
+        })}
       </div>
+      <Tooltip id="dock-tooltip" place="top" className="tooltip" />
     </section>
   );
-};
-
-export default Dock;
+}
