@@ -2,13 +2,21 @@
 
 ## Ask Rito
 
-Open **Ask Rito** from the Dock, the phone grid, Spotlight, or with `slack` in Terminal. The app is a Slack-style simulation inside the portfolio. It has no Slack account, workspace permissions or outbound messaging.
+Open **Ask Rito** from the Dock, the phone grid, Spotlight, or with `slack` in Terminal. The app is a Slack-style simulation inside the portfolio. It uses no Slack account or workspace permissions. The chat provider processes questions. Visitors can also choose to share exchanges with Rito by email.
 
 With `BOT_API_KEY` set in Vercel Production or the ignored local `.env.local`, the server streams replies from Groq using `openai/gpt-oss-20b`. Restart Vite after changing keys. Preview deployments and production without a key show channels and Contact with chat disabled. On localhost without a key, start Ollama on port 11434. Its default model is `qwen3.5:9b`. Set `RITO_MODEL` to use another installed model.
 
 The function limits chat to 12 requests per minute per client per running instance. Configure provider spending limits separately. Review [Groq data controls](https://console.groq.com/docs/your-data) for provider retention settings.
 
-Each request includes at most seven alternating turns. The model receives a short style guide and public portfolio details from [the server adapter](../server/ask.js). The adapter uses examples and selects relevant topics for each conversation. It does not train model weights or save conversations. Saved messages live in memory while the window is open. Closing Slack clears the conversation. Groq receives the recent messages and public context when enabled. Simple greetings stay on the portfolio server. Press Stop to return the question to the composer. Do not paste personal or confidential information.
+Each request includes at most seven alternating turns. The model receives a short style guide and public portfolio details from [the server adapter](../server/ask.js). The adapter uses examples and selects relevant topics for each conversation. The app stores no conversation database. Optional emails contain only exchanges the visitor chooses to share. Saved messages live in memory while the window is open. Closing Slack clears the conversation. Groq receives the recent messages and public context when enabled. Simple greetings stay on the portfolio server. Press Stop to return the question to the composer. Do not paste personal or confidential information.
+
+### Optional email updates
+
+For delivery to the address in `server/profile.js`, set `RESEND_API_KEY` (sending only) and `CHAT_EMAIL_FROM` (a bare sender address on a verified Resend domain) as server secrets. Restart Vite or redeploy Production. Leave either variable unset to disable sharing. The Groq key is separate. Preview deployments keep email disabled.
+
+Visitors can opt in from the composer. Each completed exchange while checked, including a greeting, generates one plain-text email through Resend. The subject and References header group the conversation where supported. Unchecking ends that group. Clearing or closing the chat resets consent. Past emails remain in the inbox. Avoid sending confidential details.
+
+Delivery is best effort. An error or timeout logs only a generic warning or HTTP status. No automatic retry or message archive is kept by the app. For a release check, use non-sensitive test text and verify that unshared messages stay out of email.
 
 Test a casual question, a precise follow-up and a question whose answer is absent. Review the voice, numbers and handling of unknowns. The assistant can make mistakes. Case-study buttons use a fixed list of portfolio projects. Model output is plain text.
 

@@ -356,3 +356,23 @@
 .dm-main header img { width:34px; }
 .dm-row time { margin-left:3px; }
 .slack-shell[data-drawer=true] aside { top:97px; }
+
+.dm-share {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.dm-share input {
+  margin-top: 2px;
+  accent-color: #167276;
+}
+.dm-share small {
+  display: block;
+  font-size: 11px;
+}

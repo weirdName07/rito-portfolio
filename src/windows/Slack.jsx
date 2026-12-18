@@ -88,6 +88,7 @@ function Slack() {
   const [drawer, show] = useState(false);
   const [query, search] = useState("");
   const [text, edit] = useState("");
+  const [shareId, setShareId] = useState("");
   const [entries, write] = useState([]);
   const [reply, stream] = useState(null);
   const [problem, report] = useState("");
@@ -138,6 +139,7 @@ function Slack() {
         signal: control.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...(shareId && data?.sharing ? { share: { consent: true, id: shareId } } : {}),
           messages: next
             .slice(-7)
             .map(({ role, content }) => ({ role, content: content.slice(0, role === "user" ? 600 : 1200) })),
@@ -282,6 +284,7 @@ function Slack() {
               <button
                 onClick={() => {
                   stop();
+                  setShareId("");
                   write([]);
                   mark([]);
                   edit("");
@@ -352,6 +355,15 @@ function Slack() {
           </div>
           {dm && available ? (
             <div className="dm-composer">
+              {data?.sharing && (
+                <label className="dm-share">
+                  <input type="checkbox" checked={!!shareId} disabled={pending}
+                    onChange={event => setShareId(event.target.checked ? crypto.randomUUID() : "")} />
+                  <span>Email Rito each new message and AI reply via Resend
+                    {shareId && <small>Uncheck to stop. Clearing the chat won’t delete emails already sent.</small>}
+                  </span>
+                </label>
+              )}
               <textarea
                 ref={input}
                 maxLength={600}

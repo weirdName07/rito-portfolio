@@ -106,3 +106,37 @@ test("Space opens Quick Look, Escape returns to Finder and arcade launches", asy
   await btn(page, "Notification Center").click();
   await expect(page.locator(".activity")).toContainText("Secret level");
 });
+
+test("sharing starts off, groups replies, stops on request and resets on clear", async ({ page }) => {
+  await page.route("**/api/portfolio?view=studio", route =>
+    route.fulfill({ json: { chatProvider: "groq", sharing: true } }));
+  const requests = [];
+  await page.route("**/api/portfolio?view=ask", route => {
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({ contentType: "text/plain", body: "Reply " + requests.length });
+  });
+  await btn(page, "Ask Rito").click();
+  const field = page.getByLabel("Message Ritosuvra Ray");
+  const share = page.getByRole("checkbox", { name: /Email Rito/ });
+  await expect(share).not.toBeChecked();
+  await expect(page.locator(".dm-intro")).toContainText("Groq");
+  async function ask(index) {
+    await field.fill("Question " + index);
+    await field.press("Enter");
+    await expect(page.getByText("Reply " + index)).toBeVisible();
+  }
+  await ask(1);
+  await share.check();
+  await ask(2);
+  await ask(3);
+  await share.uncheck();
+  await ask(4);
+  expect(requests[0].share).toBeUndefined();
+  expect(requests[1].share.consent).toBe(true);
+  expect(requests[2].share.id).toEqual(requests[1].share.id);
+  expect(requests[3].share).toBeUndefined();
+  await share.check();
+  await btn(page, "Clear conversation").click();
+  await btn(page, "Clear").click();
+  await expect(share).not.toBeChecked();
+});

@@ -1,3 +1,4 @@
+import { transcript } from "./transcript.js";
 import { env } from "node:process";
 import { playlist } from "./music.js";
 import { article } from "./reading.js";
@@ -104,7 +105,8 @@ export function chatProvider(request, settings = env) {
 
 // Groq uses server-sent events, Ollama uses newline-delimited JSON.
 // Expose only visible assistant text, never reasoning or provider diagnostics.
-function replyText(body, groq) {
+function replyText(body, groq, onComplete) {
+  let answer = "";
   let buffer = "";
   let done = false;
   let hasText = false;
@@ -128,6 +130,7 @@ function replyText(body, groq) {
     const text = groq ? event.choices?.[0]?.delta?.content : event.message?.content;
     if (typeof text === "string" && text) {
       if (text.trim()) hasText = true;
+      if (onComplete) answer += text;
       out.enqueue(text);
     }
     if (!groq && event.done) done = true;
@@ -142,12 +145,13 @@ function replyText(body, groq) {
       flush(out) {
         consume(buffer, out);
         if (!done || !hasText) throw Error("Incomplete reply");
+        return onComplete?.(answer);
       },
     }),
   ).pipeThrough(new TextEncoderStream());
 }
 
-export async function ask(request, body, generate = fetch, settings = env) {
+export async function ask(request, body, generate = fetch, settings = env, sendEmail = fetch) {
   const provider = chatProvider(request, settings);
   const origin = request.headers.get("origin");
   if (
@@ -173,9 +177,11 @@ export async function ask(request, body, generate = fetch, settings = env) {
   const messages = history.map(({ role, content }) => ({ role, content: content.trim() }));
   // Keep simple waves out of the portfolio-retrieval prompt.
   const line = messages.at(-1).content;
+  const onComplete = transcript(body.share, line, request.signal, settings, sendEmail);
   const greeting = /^(?:👋[🏻-🏿]?\uFE0F?|hey+|hi+|hello+|yo+|sup)(?:\s+(?:bro|rito|man))?[\s!?.👋]*$/iu;
   if (greeting.test(line)) {
     const text = /bro/i.test(line) ? "yo bro, what’s up?" : messages.length === 1 ? "hey hey 👋 what’s up?" : "hey, welcome back 👋";
+    await onComplete?.(text);
     return new Response(text, {headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});
   }
   const { system, project } = context(messages);
@@ -215,7 +221,7 @@ export async function ask(request, body, generate = fetch, settings = env) {
       if (res.status === 429) return fail("Try again in a minute.", 429);
       throw Error();
     }
-    return new Response(replyText(res.body, groq), {
+    return new Response(replyText(res.body, groq, onComplete), {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "no-store",
