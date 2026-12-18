@@ -85,7 +85,7 @@ const WindowWrapper = (Component, id) => {
         <section ref={ref} id={id} tabIndex={-1} aria-label={applications[id][0]}
           className={"app-window" + (maximized ? " maximized" : "")}
           style={{ ...(maximized ? {} : rect), zIndex }}
-          data-active={active} data-minimized={minimized} inert={minimized || !!closing}
+          data-active={active} data-closing={!!closing} data-minimized={minimized} inert={minimized || !!closing}
           onPointerDownCapture={start} onPointerMove={move} onPointerUp={finish}
           onPointerCancel={finish} onLostPointerCapture={finish}
           onFocusCapture={() => focusWindow(id)}

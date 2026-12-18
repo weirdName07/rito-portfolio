@@ -1,3 +1,4 @@
+import { unlock } from "./unlock";
 import { test, expect } from "@playwright/test";
 
 const dock = (page, name) => page.locator("#dock").getByRole("button", { name, exact: true });
@@ -5,6 +6,7 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await unlock(page);
 });
 
 test("resume controls stay accessible after scrolling, zoom, minimize and restore", async ({ page }) => {
@@ -103,6 +105,7 @@ test("Spotlight finds project studies, settings persist, and apps overlap", asyn
   await button(page, "Coast").click();
   await page.keyboard.press("Escape");
   await page.reload();
+  await unlock(page);
   await expect(page.locator("main")).toHaveAttribute("data-dark", "true");
   await expect(page.locator("main")).toHaveAttribute("data-wallpaper", "coast");
 });

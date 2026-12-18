@@ -15,7 +15,22 @@
 10. On a phone, tap the Dynamic Island before starting music. Check that it opens silently. Try Play, Previous, Next, Replay, Repeat, seeking and the queue. Collapse the player and confirm that the island responds to the audio. Reopen it and pause.
 11. Check the LinkedIn photo, profile details and link in Safari. Review the Now entries and both book notes before publishing.
 
+## Startup and audio continuity
+
+Open the site in a new tab and check that the lock screen appears before the desktop or home screen. Start a track, seek past the first minute and refresh. The lock player should show the same song and position. Unlock to continue, pause and refresh again. Verify that the playback position stays fixed until Play. Test on desktop and mobile. Direct project links should open the requested study after unlocking.
+
+## Motion and phone checks
+
+- Overlap two windows. Minimize the front window and restore it. Immediately close the other window. Check that the latest animation remains above both windows and returns focus correctly.
+- Dismiss the music pill, Control Center and Spotlight by pressing Escape, tapping outside or using the relevant collapse control. Try switching between panels during the animation. Repeat with reduced motion enabled.
+- On a phone, open Lock screen from Control Center. Verify the wallpaper, clock, media buttons and swipe up. Tap the artwork to enlarge it. The camera shortcut opens the portfolio gallery. The light shortcut changes screen tint. The signal and battery icons are decorative.
+- In Ask Rito, send a wave, try a casual follow-up and ask who is responding. The pinned header identifies the AI. Standalone greetings use short local replies and other turns go to the configured model.
+
+- Check the desktop photo widget after 30 seconds. Open the visible photo and switch to All photos. Verify Bono and the five portraits appear in Gallery and Finder.
+
 ## Hosting checks
+
+In Production, verify the Groq notice in Ask Rito. Ask “What’s your dog called?” and check for Bono. A wave alone only exercises the greeting. On a deployment without a key, check that Contact and the channels remain accessible.
 
 Check that no MP3s or encrypted files appear in the static build. On a trusted deployment with the server key set, verify five tracks, seek past 30 seconds and check that opening a copied stream URL directly fails. Without the key, the player should be hidden. Verify the PDF redactions on the deployed preview.
 

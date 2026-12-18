@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarDays, Pause, Play, Images } from "lucide-react";
 import useWindowStore from "#store/window";
+import usePreferences from "#store/preferences";
 import Spectrum from "./Spectrum";
 import { openProject } from "../projects";
 import { usePortfolio } from "../hooks/usePortfolio";
@@ -32,9 +33,45 @@ function Calendar() {
     })}</div>
   </div>;
 }
+function Slideshow({ photos }) {
+  const open = useWindowStore(state => state.openWindow);
+  const [first] = useState(() => photos[Math.floor(Math.random() * photos.length)]);
+
+  const [current, show] = useState(first);
+  useEffect(() => {
+    // Deal a full set before reshuffling, including at the boundary between sets.
+    let last = first;
+    let remaining = photos.filter(photo => photo !== last);
+    const interval = setInterval(() => {
+      if (!remaining.length) remaining = [...photos];
+      const choices = remaining.filter(photo => photo !== last);
+      if (!choices.length) return;
+      last = choices[Math.floor(Math.random() * choices.length)];
+      remaining = remaining.filter(photo => photo !== last);
+      show(last);
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [photos, first]);
+
+  return (
+    <button className="widget photo-widget" aria-label="My photos" title={current.name}
+      onClick={() => open("photos", { selected: current.url, request: Date.now() })}>
+      {photos.map(photo => (
+        <img key={photo.url} src={photo.url} alt="" decoding="async"
+          style={{objectPosition: photo.focus}} data-current={photo === current}/>
+      ))}
+      <span><Images size={15}/> My photos</span>
+    </button>
+  );
+}
+
+function PhotoWidget() {
+  const { data } = usePortfolio("gallery");
+  return data?.photos?.length ? <Slideshow photos={data.photos}/> : null;
+}
+
 const desktopSize = "(min-width:1061px) and (min-height:641px)";
 export default function Widgets({ music, toggle }) {
-  const open = useWindowStore(state => state.openWindow);
   const [largeScreen, setLargeScreen] = useState(() => matchMedia(desktopSize).matches);
   useEffect(() => {
     const screen = matchMedia(desktopSize);
@@ -42,11 +79,12 @@ export default function Widgets({ music, toggle }) {
     screen.addEventListener("change", update);
     return () => screen.removeEventListener("change", update);
   }, []);
+  const compact=usePreferences(state=>state.compact);
   if (!largeScreen) return null;
-  return <aside aria-label="Desktop widgets" className="widget-stack">
+  return <aside data-size={compact?"compact":"regular"} aria-label="Desktop widgets" className="widget-stack">
     <Calendar/>
     <ProjectWidget/>
-    <button className="widget photo-widget" onClick={() => open("photos")}><Images size={15}/> My photos</button>
+    <PhotoWidget/>
     {music.track && <div className="widget song-widget">
       <button onClick={() => toggle("music")} aria-label="Open Now Playing">
         <img src={music.track.cover} alt="" /><span>{music.track.name}<Spectrum compact music={music}/></span>

@@ -14,9 +14,9 @@ export default function Wallpaper({ name }) {
     return () => clearInterval(timer);
   }, [name]);
   const index = stops.findLastIndex(start => start <= hour);
-  const base = name === "auto" ? cycle[index] : name;
-  const next = name === "auto" && cycle[index + 1];
-  const amount = next ? (hour - stops[index]) / (stops[index+1] - stops[index]) : 0;
+  const base = name === "auto" ? (hour<1?"midnight":cycle[index]) : name;
+  const next = name === "auto" && (hour<1 ? "dusk" : cycle[index + 1]);
+  const amount = next ? hour < 1 ? hour : (hour - stops[index]) / (stops[index+1] - stops[index]) : 0;
   return <div className="wallpaper" aria-hidden="true">
     <div className={base}/>
     {next && <div className={next} style={{ opacity: amount }} />}

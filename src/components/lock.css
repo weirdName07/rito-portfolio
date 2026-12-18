@@ -1,0 +1,270 @@
+.phone-lock {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  color: white;
+  background: #081123;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 max(7px, env(safe-area-inset-bottom));
+  user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  --edge: clamp(20px, 9vw, 52px);
+}
+.phone-lock > .wallpaper {
+  z-index: -2;
+  transition: filter 0.36s;
+}
+.phone-lock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #0b083b33, transparent 50%, #04042158);
+  transition: background-color 0.32s;
+}
+.phone-lock[data-lit="true"]::before {
+  background-color: #fffacb99;
+}
+.phone-lock[data-art="true"] .wallpaper {
+  filter: blur(28px) brightness(0.68);
+  transform: scale(1.2);
+}
+.lock-status {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  height: var(--top);
+  flex: none;
+}
+.lock-status > span:first-child {
+  font-size: 14px;
+  margin-left: 10%;
+}
+.lock-clock {
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 3px 24px #15133022;
+  margin-top: clamp(3px, 4dvh, 58px);
+}
+.lock-clock svg {
+  margin: 0 auto clamp(5px, 1.4vh, 18px);
+}
+.lock-clock p {
+  font-size: clamp(18px, 5.2vw, 25px);
+  line-height: 1.2;
+  font-weight: 540;
+  letter-spacing: -0.022em;
+}
+.lock-clock time {
+  display: block;
+  font-size: min(25vw, 13dvh, 144px);
+  font-optical-sizing: auto;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.022em;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0.022em;
+}
+.lock-media {
+  width: min(93%, 440px);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: flex-end;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12px;
+}
+.lock-media .large-cover {
+  min-height: 0;
+  width: 78%;
+  height: min(65vw, 32dvh);
+  margin: auto 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  transition:
+    opacity 0.22s,
+    transform 0.34s cubic-bezier(0.2, 0.78, 0.27, 1),
+    visibility 0s;
+  transform-origin: bottom left;
+}
+.phone-lock[data-art="false"] .large-cover {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12%) scale(0.24);
+  transition-delay: 0s, 0s, 0.34s;
+}
+.large-cover img {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  width: auto;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 12px 42px #05091c65;
+}
+.phone-lock .music-card {
+  background: linear-gradient(135deg, #19172e76, #11111b54);
+  box-shadow:
+    inset 0 0.7px 1px #ffffff47,
+    0 4px 22px #00102a14;
+  backdrop-filter: blur(32px) saturate(140%);
+  -webkit-backdrop-filter: blur(32px) saturate(140%);
+  border-radius: clamp(24px, 7.5vw, 36px);
+  padding: clamp(13px, 4.5vw, 21px) 21px 12px;
+  width: 100%;
+  margin: clamp(6px, 2dvh, 23px) 0 0;
+  flex-shrink: 0;
+}
+.phone-lock .music-card::before,
+.phone-lock .music-card::after {
+  display: none;
+}
+.phone-lock .music-card .track-title {
+  padding: 0;
+  gap: 12px;
+}
+.phone-lock .music-card .track-title img {
+  width: 51px;
+  height: 51px;
+  border-radius: 9px;
+  animation: none;
+  box-shadow: none;
+  object-fit: cover;
+}
+.phone-lock .music-card .track-title strong {
+  font-size: 16px;
+  font-weight: 610;
+  letter-spacing: -0.024em;
+}
+.phone-lock .music-card .track-title small {
+  font-size: 14px;
+  font-weight: 450;
+}
+.phone-lock .music-card .spectrum {
+  color: white;
+  opacity: 0.85;
+  gap: 2.5px;
+}
+.phone-lock .music-card .spectrum i {
+  width: 2.5px;
+}
+.phone-lock .music-card .timeline {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #fffd;
+}
+.phone-lock .music-card .transport {
+  justify-content: space-evenly;
+  margin: 2px 0 0;
+}
+.phone-lock .music-card .transport button {
+  width: 60px;
+  height: 50px;
+}
+.phone-lock .music-card .transport svg {
+  width: 32px;
+  height: 32px;
+}
+.phone-lock .music-card .transport button:nth-child(3) svg {
+  width: 39px;
+  height: 39px;
+}
+.phone-lock .music-card :is(.aux, .audio-tools, .volume, .track-drawer) {
+  display: none;
+}
+.lock-shortcuts {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: clamp(12px, 4.7dvh, 54px) var(--edge) 0;
+}
+.lock-shortcuts button {
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 13vw, 56px);
+  aspect-ratio: 1;
+  color: white;
+  background: #13121c65;
+  backdrop-filter: blur(23px) saturate(155%);
+  box-shadow: inset 0 0.7px 1px #ffffff55;
+  border-radius: 50%;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.lock-shortcuts button:active {
+  transform: scale(0.91);
+}
+.lock-shortcuts [aria-pressed="true"] {
+  background: white;
+  color: black;
+}
+.unlock {
+  font-size: 13px;
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  padding: 3px 10px 0;
+}
+.unlock::after {
+  content: "";
+  display: block;
+  margin: 12px auto 0;
+  border-radius: 7px;
+  background: white;
+  width: clamp(106px, 35vw, 152px);
+  height: 5px;
+}
+@media (max-height: 670px) {
+  .lock-clock {
+    margin-top: 1dvh;
+  }
+  .lock-clock svg {
+    margin-bottom: 5px;
+  }
+  .lock-shortcuts {
+    padding-top: 14px;
+  }
+  .phone-lock .music-card {
+    padding-block: 11px 6px;
+  }
+  .phone-lock .music-card .track-title img {
+    width: 41px;
+    height: 41px;
+  }
+  .phone-lock .music-card .timeline {
+    margin-top: 2px;
+  }
+}
+@media (max-height: 490px) {
+  .lock-clock svg,
+  .lock-status,
+  .lock-media .large-cover {
+    display: none;
+  }
+  .lock-clock time {
+    font-size: clamp(38px, 10dvh, 56px);
+  }
+  .lock-shortcuts {
+    padding-top: 5px;
+  }
+  .lock-shortcuts button {
+    width: 36px;
+  }
+  .unlock::after {
+    margin-top: 6px;
+  }
+}
+
+.popover[data-initial=true] .lock-screen > button:focus:not(:focus-visible) {outline:none}
+.lock-screen > .music-card {width:min(360px,95vw)}

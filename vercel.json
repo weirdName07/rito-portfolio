@@ -1,7 +1,8 @@
 {
   "git": {
     "deploymentEnabled": {
-      "feat/portfolio-studio": false
+      "feat/portfolio-studio": false,
+      "feat/rito-workspace": false
     }
   },
   "framework": "vite",

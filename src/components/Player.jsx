@@ -1,3 +1,4 @@
+import Cues from "./Cues";
 import Spectrum from "./Spectrum";
 import "./island.css";
 import { useEffect, useRef, useState } from "react";
@@ -56,21 +57,19 @@ function Cover({ track }) {
     <span aria-hidden="true" className={"record " + track.id}><Music size={18} /></span>;
 }
 
-function Timeline({ getAudio }) {
+function Timeline({ getAudio, track, timeline, seek }) {
   const [{ position, duration }, setTime] = useState({ position: 0, duration: 0 });
   useEffect(() => {
     const audio = getAudio();
     if (!audio) return;
-    const tick = () => setTime({
-      position: audio.currentTime, duration: Number.isFinite(audio.duration) ? audio.duration : 0,
-    });
+    const tick = () => setTime(timeline());
     const controller = new AbortController();
     for (const event of ["durationchange", "timeupdate", "emptied"]) {
       audio.addEventListener(event, tick, { signal: controller.signal });
     }
     tick();
     return () => controller.abort();
-  }, [getAudio]);
+  }, [getAudio, track, timeline]);
 
   return (
     <div className="timeline">
@@ -80,17 +79,19 @@ function Timeline({ getAudio }) {
         onChange={event => {
           const next = event.currentTarget.valueAsNumber;
           setTime({ position: next, duration });
-          getAudio().currentTime = next;
+          seek(next);
         }} />
       <span>{duration ? formatTime(duration) : "–:––"}</span>
     </div>
   );
 }
 
-export default function Player({ music, collapse }) {
+export default function Player({ music, collapse, lockArt }) {
   const start = useRef(null);
+  const { recent = [], crossfade = false, change } = usePreferences();
+  const [history, showHistory] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const { track, status, tracks, skip, toggle, index, select, getAudio } = music;
+  const { track, status, tracks, skip, toggle, select, getAudio } = music;
   if (tracks?.length === 0) return null;
   if (!track) return <Loading {...music} />;
   const playing = status === "playing";
@@ -98,19 +99,20 @@ export default function Player({ music, collapse }) {
   const label = loading ? "Loading…" : playing ? "Pause" : status === "paused" ? "Resume" : "Play";
 
   return (
-    <div className={collapse ? "music-card music-pill" : "music-card"}
+    <div data-spinning={playing} style={{"--art":"url("+track.cover+")"}} className={collapse ? "music-card music-pill" : "music-card"}
       onTouchStart={e => { start.current = e.touches[0].clientY; }}
       onTouchEnd={e => {
         if (collapse && !expanded && !e.target.closest("input") && start.current - e.changedTouches[0].clientY > 55) collapse();
       }}>
       <div className="now-playing">
-        <button className="track-title" onClick={toggle} aria-label={label + " " + track.name}>
+        <button className="track-title" onClick={lockArt || toggle} aria-label={lockArt ? "Toggle album art" : label + " " + track.name}>
           <Cover track={track} />
           <span><strong>{track.name}</strong><small>{track.artist}</small></span>
         </button>
         <span className={playing ? "levels" : ""} aria-label={playing ? "Playing" : undefined}><Spectrum music={music} compact={!collapse} /></span>
       </div>
-      <Timeline getAudio={getAudio} />
+      {track.lyrics?.length>0 && <Cues getAudio={getAudio} lines={track.lyrics}/>}
+      <Timeline getAudio={getAudio} track={track.id} timeline={music.timeline} seek={music.seek} />
       <div className="transport">
         <button className="aux" aria-label="Replay from start" onClick={music.restart}><RotateCcw /></button>
         <button aria-label={tracks.length === 1 ? "Restart track" : "Previous track"} onClick={() => skip(-1)}><Rewind /></button>
@@ -128,12 +130,15 @@ export default function Player({ music, collapse }) {
         </button>
         {collapse ? <button aria-label="Collapse player" onClick={collapse}><ChevronUp size={18} /> Collapse</button> : <small>Full track</small>}
       </div>
-      {expanded && <div className="playlist">
-        {tracks.map((item, i) => <button key={item.id} aria-current={i === index ? "true" : undefined}
-          onClick={() => select(i)}>
+      <div className="track-drawer" data-open={expanded} inert={!expanded}><div>
+          <div className="list-options"><button aria-pressed={history} onClick={()=>showHistory(!history)}>Recently played</button>
+          <button aria-pressed={crossfade} onClick={()=>change({crossfade:!crossfade})}>Crossfade · {crossfade?"3s":"Off"}</button></div>
+          {history && (!recent.length ? <small>No listening history yet.</small> : <button onClick={()=>change({recent:[]})}>Clear history</button>)}
+        <div className="playlist">{(history ? recent.map(id=>tracks.find(t=>t.id===id)).filter(Boolean) : tracks).map(item => <button key={item.id} aria-current={item.id === track.id ? "true" : undefined}
+          onClick={() => select(tracks.indexOf(item))}>
           <Cover track={item} /><span>{item.name}<small>{item.artist}</small></span>
         </button>)}
-      </div>}
+      </div></div></div>
     </div>
   );
 }

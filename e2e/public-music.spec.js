@@ -1,3 +1,4 @@
+import { unlock } from "./unlock";
 import { test, expect } from "@playwright/test";
 
 test("production streams only through the player when a server key is available", async ({ page, request }) => {
@@ -10,6 +11,7 @@ test("production streams only through the player when a server key is available"
   if (!tracks.length) {
     expect((await request.get("/api/portfolio?view=audio&track=wnba")).status()).toBe(404);
     await page.goto("/");
+    await unlock(page);
     await expect(page.locator(".music-toggle")).toHaveCount(0);
     return;
   }
@@ -33,6 +35,7 @@ test("production streams only through the player when a server key is available"
     if (req.url().includes("view=audio")) downloads.push(req.url());
   });
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await unlock(page);
   await page.getByRole("button", { name: "Control Center", exact: true }).click();
   await page.getByRole("button", { name: "Track list" }).click();
   const songs = page.locator(".playlist button");

@@ -24,6 +24,10 @@ export const profile = {
     ["Geopolitics and maps", "I’m interested in what a change in shipping patterns can tell us about a trade route. I’m thinking through how to separate a real disruption from a gap in the feed.", 6],
     ["Agents and SQL", "Can an agent explain its join, check the row count and catch a duplicated customer before it writes a confident summary? That’s the kind of AI workflow I want to build.", 1],
   ],
+  log: [
+    ["December 2026","How should an AI sound like me?", "I’m trying to get my portfolio assistant to answer a follow-up without repeating my entire résumé. The interesting test is what it says when it doesn’t know."],
+    ["August 2026","Two clocks, one delivery", "Writing about Swiggy made me think about how often an average hides the part of an order that actually kept you waiting."],
+  ],
   timeline: [
     { where: "Mu Sigma", when: "Jun 2025 – Jun 2026", title: "Trainee Decision Scientist",
       detail: "I built statistical models and A/B testing pipelines in Python that cut analysis turnaround by 40%. I designed a Power BI dashboard for weekly decisions across three teams and assessed data quality for a Fortune 500 client’s unified data model." },

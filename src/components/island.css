@@ -31,3 +31,18 @@
 .island:active { transform:scale(.96); }
 .island { transition:transform .18s; }
 .music-pill .transport button { touch-action:manipulation; }
+
+.music-card {isolation:isolate;position:relative}
+.music-card.music-pill {position:absolute}
+.music-card::before {content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:.45;background:linear-gradient(150deg,#140d2644,#080b19bb),var(--art) center/180% auto;filter:saturate(1.7);mask-image:linear-gradient(black,transparent 85%);pointer-events:none}
+.music-card::after {content:"";position:absolute;inset:0;backdrop-filter:blur(20px);border-radius:inherit;pointer-events:none;z-index:-1}
+.music-card[data-spinning=true]::before {animation:art-pan 14s alternate infinite ease-in-out}
+.music-card[data-spinning=true] .track-title img {border-radius:50%;box-shadow:0 0 0 4px #141414,0 0 0 5px #ffffff40;animation:vinyl 9s infinite linear}
+.music-card .track-title {padding-left:5px}
+.list-options {display:flex;justify-content:space-between;margin-block:5px}
+.list-options button[aria-pressed=true]{background:#fff2;color:#ff99ba}
+@keyframes vinyl {to{transform:rotate(360deg)}}
+@keyframes art-pan {to{background-position:30% 70%}}
+@media(prefers-reduced-motion:reduce){.music-card[data-spinning=true] .track-title img,.music-card[data-spinning=true]::before {animation:none}}
+.lock-screen {overflow:auto;padding:16px;justify-content:safe center}
+.lock-screen .music-card {width:min(360px,95vw)}

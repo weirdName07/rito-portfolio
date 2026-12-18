@@ -6,12 +6,14 @@ import useWindowStore from "#store/window";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { openProject, openStudio } from "../projects";
 import Loading from "#components/Loading";
+import Import from "./Import";
+import { FileSpreadsheet } from "lucide-react";
 import Playground from "./Playground";
 import "./studio.css";
 
 const tabs = [
   ["dashboard", "Dashboard", ChartColumn], ["sql", "SQL", CodeXml],
-  ["skills", "Skills", Network], ["tour", "Recruiter mode", CircleUserRound],
+  ["csv","CSV",FileSpreadsheet], ["skills", "Skills", Network], ["tour", "Recruiter mode", CircleUserRound],
 ];
 const measures = { revenue: "Revenue", operating: "Operating income", income: "Net income" };
 const usd = value => "$" + (value / 1000).toFixed(1) + "B";
@@ -78,7 +80,7 @@ function Brief({ profile, studies }) {
 function Studio() {
   const tab = useWindowStore(state => state.windows.studio.data?.tab) || "dashboard";
   const view = usePortfolio("studio");
-  const Screen = { dashboard: Dashboard, tour: Brief, skills: Skills, sql: Playground }[tab] || Dashboard;
+  const Screen = { csv: Import, dashboard: Dashboard, tour: Brief, skills: Skills, sql: Playground }[tab] || Dashboard;
   return <>
     <div className="window-header"><WindowControls target="studio"/><h2>Data Studio</h2></div>
     <div className="studio">

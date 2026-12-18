@@ -1,3 +1,4 @@
+import { unlock } from "./unlock";
 import { playlist as library } from "../server/music.js";
 import { Buffer } from "node:buffer";
 import { test, expect } from "@playwright/test";
@@ -35,6 +36,7 @@ test.beforeEach(async ({ page }) => {
     });
   });
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await unlock(page);
 });
 
 test("volume, the data lab, and the five-track player are available in Control Center", async ({ page }) => {
@@ -60,6 +62,7 @@ test("volume, the data lab, and the five-track player are available in Control C
   await button(page, "Unmute").click();
   await expect(volume).toHaveValue("1");
   await page.reload();
+  await unlock(page);
   await button(page, "Control Center").click();
   await expect(volume).toHaveValue("1");
 });
@@ -74,6 +77,7 @@ test("loading and ordinary interactions stay silent until explicit playback", as
     };
   });
   await page.reload();
+  await unlock(page);
   await expect(button(page, "Play music")).toBeVisible();
   await page.locator("#welcome").click({ position: { x: 16, y: 120 } });
   await page.keyboard.press("ArrowDown");
@@ -109,8 +113,11 @@ test("loading and ordinary interactions stay silent until explicit playback", as
   await expect(music.locator(".transport").getByRole("button", { name: "Pause" })).toBeVisible();
   expect(context.pages()).toHaveLength(1);
   await page.reload();
-  await expect(button(page, "Play music")).toBeVisible();
+  await expect(page.locator(".lock-screen .track-title")).toContainText("Hours In Silence");
   expect(await page.evaluate(() => window.playAttempts)).toBe(0);
+  await unlock(page);
+  await expect(button(page, "Pause music")).toBeVisible();
+  expect(await page.evaluate(() => window.playAttempts)).toBe(1);
 });
 
 test("a failed song waits for an explicit retry or another selection", async ({ page }) => {
@@ -129,6 +136,7 @@ test("a failed song waits for an explicit retry or another selection", async ({ 
 test("an empty playlist does not offer unavailable playback", async ({ page }) => {
   await page.route("**/api/portfolio?view=music", route => route.fulfill({ json: { tracks: [] } }));
   await page.reload();
+  await unlock(page);
   await button(page, "Control Center").click();
   await expect(page.locator(".control-center")).toBeVisible();
   await expect(page.locator(".control-center .loading")).toHaveCount(0);
@@ -160,4 +168,75 @@ test("mobile island expands without playback and shares transport, repeat and se
   await button(page, "Control Center").click();
   await expect(button(page,"Repeat track")).toHaveAttribute("aria-pressed","true");
   await button(page,"Pause").click();
+});
+
+test("lock screen shares the player and recently played tracks stay on this device", async ({ page }) => {
+  await button(page, "Control Center").click();
+  await button(page, "Lock screen").click();
+  await button(page, "Play").click();
+  await button(page, "Pause").click();
+  await button(page, "Track list").click();
+  await button(page, "Recently played").click();
+  await expect(page.locator(".playlist button")).toHaveCount(1);
+  await button(page, "Clear history").click();
+  await expect(page.locator(".playlist button")).toHaveCount(0);
+  await button(page, "Enter as guest").click();
+  await expect(page.locator(".lock-screen")).toHaveCount(0);
+});
+
+test("island retains the live player while collapsing", async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await button(page,"Open music player").click();
+  await button(page,"Collapse player").waitFor();
+  const closing=await page.evaluate(()=>new Promise(resolve=>{
+    const pill=document.querySelector(".music-pill");
+    pill.querySelector('[aria-label="Collapse player"]').click();
+    requestAnimationFrame(()=>resolve(pill.isConnected && pill.getAnimations().some(a=>a.id==="panel-exit")));
+  }));
+  expect(closing).toBe(true);
+  await expect(page.locator(".music-pill")).toHaveCount(0);
+  await expect(button(page,"Open music player")).toBeVisible();
+});
+
+test("refresh restores the track, time and play intent on desktop and phone", async ({page}) => {
+  test.setTimeout(60000);
+  await button(page, "Control Center").click();
+  await button(page, "Next track").click();
+  const seek = page.getByLabel("Playback position");
+  await expect.poll(async()=>Number(await seek.inputValue())).toBeGreaterThan(0);
+  await button(page,"Pause").click();
+  await seek.click();
+  const before = Number(await seek.inputValue());
+  expect(before).toBeGreaterThan(3);
+  await page.reload();
+  await expect(page.locator(".lock-screen .track-title")).toContainText("Hours In Silence");
+  await expect.poll(async()=>Number(await seek.inputValue())).toBeCloseTo(before,1);
+  await unlock(page);
+  await expect(button(page,"Play music")).toBeVisible();
+  await button(page,"Play music").click();
+  await expect(button(page,"Pause music")).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await page.reload();
+  await expect(page.locator(".phone-lock .track-title")).toContainText("Hours In Silence");
+  await expect.poll(async()=>Number(await seek.inputValue())).toBeGreaterThanOrEqual(before-.1);
+  await unlock(page);
+  await button(page,"Open music player").click();
+  await expect(button(page,"Pause")).toBeVisible();
+  await expect.poll(async()=>Number(await seek.inputValue())).toBeGreaterThan(before);
+  await button(page,"Pause").click();
+  await page.reload();
+  await expect(page.locator(".phone-lock .track-title")).toContainText("Hours In Silence");
+  await unlock(page);
+  await button(page,"Open music player").click();
+  await expect(page.locator(".transport").getByRole("button", {name:"Resume",exact:true})).toBeVisible();
+});
+
+test("refresh returns to a locked home and keeps apps in the background", async ({page})=>{
+  await button(page,"Terminal").click();
+  await expect(page.locator("#terminal")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".lock-screen")).toBeVisible();
+  await unlock(page);
+  await expect(page.locator("#terminal")).toBeHidden();
+  await expect(page.locator("#dock [data-id=terminal]")).toHaveAttribute("data-hidden","true");
 });

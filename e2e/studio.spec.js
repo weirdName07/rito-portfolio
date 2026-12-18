@@ -1,6 +1,10 @@
+import { unlock } from "./unlock";
 import { test, expect } from "@playwright/test";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
-const start = page => page.goto("/", { waitUntil: "domcontentloaded" });
+const start = async page => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await unlock(page);
+};
 
 test("the dashboard drills down and runs a query on the same filings", async ({ page }) => {
   await start(page);
@@ -31,6 +35,7 @@ test("recruiter mode and the skills explorer lead to the right case study", asyn
   await expect(page.locator(".study h3")).toHaveText("ATLAS");
   await expect(page.locator(".study")).toContainText("Copy project link");
   await page.goto("/projects/atlas/");
+  await unlock(page);
   await expect(page.locator(".study h3")).toHaveText("ATLAS");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /cards\/atlas.jpg$/);
 });
@@ -57,7 +62,12 @@ test("the journal, bookshelf, gallery and custom 404 are reachable", async ({ pa
   await expect(page.locator(".journal")).toContainText("Geopolitics");
   await button(page,"Bookshelf").click();
   await page.getByText("The Ultimate Goal",{exact:true}).click();
-  await expect(page.locator(".journal h4")).toContainText("Vikram Sood");
+  await expect(page.getByRole("heading", { name: "The Ultimate Goal · Vikram Sood", exact: true })).toBeVisible();
+  await page.getByLabel("Private book notes").fill("Review chapter one");
+  await page.getByText("A Little Life", { exact: true }).click();
+  await expect(page.getByLabel("Private book notes")).toHaveValue("");
+  await page.getByText("The Ultimate Goal", { exact: true }).click();
+  await expect(page.getByLabel("Private book notes")).toHaveValue("Review chapter one");
   await button(page,"Gallery").click();
   await button(page,"Wallpapers").click();
   await page.locator(".library button").last().click();

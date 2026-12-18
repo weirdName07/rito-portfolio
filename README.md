@@ -26,6 +26,8 @@ Tab completes names. Up and down recall previous commands. Ctrl+L clears the scr
 
 ## Exploring the portfolio
 
+See the [workspace guide](docs/workspace.md) for Ask Rito, local data handling and the new controls.
+
 Open Data Studio from the Dock or type `dashboard`, `sql` or `tour` in Terminal. The dashboard and SQL playground share a [snapshot of ATLAS financials](https://github.com/weirdName07/ATLAS/blob/main/seed.json) in [server/atlas.json](server/atlas.json). Amounts are in millions of US dollars. The 300 customer records for the churn example are synthetic. SQLite runs in a browser worker and limits results to 100 rows. Queries stay in the browser.
 
 Use `now` and `books` to open the journal. Update the reading notes, profile, LinkedIn snapshot and timeline in [server/profile.js](server/profile.js). The preview uses a local photo and links out to the original profile.
@@ -48,7 +50,7 @@ Vite development and preview use the same handler as Vercel via [server/vite-api
 
 ## Music
 
-The portfolio loads silently. Use the menu bar or Control Center to start playback. Control Center also supports seeking, playlist navigation, volume and mute.
+Each visit starts at the lock screen. Enter as guest on desktop or swipe up on a phone. A fresh tab starts silently. On a refresh in the same tab, the lock screen restores the last track and position. Unlocking resumes only a track that was playing before the refresh. Paused music stays paused. Use the menu bar or Control Center to start playback. Control Center also supports seeking, playlist navigation, volume and mute.
 
 On phones, tap the Dynamic Island to open the player. Swipe up to collapse it. The visualizer reads the current track through Web Audio when available.
 
@@ -57,6 +59,12 @@ The player requests the catalog at `/api/portfolio?view=music`. It receives a sa
 The server reads encrypted tracks from `server/audio`. Keep originals in `.private/music` and the server key in the ignored `.env.local`. To replace tracks, use the filenames from [the catalog](server/music.js) with an `.mp3` extension and run `node scripts/pack-music.js` with the original key. Never publish the key, add it to a client variable or put the originals in `public`.
 
 For Vercel, add `PORTFOLIO_MUSIC_KEY` with the value from `.env.local` as a server environment variable for the intended deployment, then redeploy. Only grant access to trusted builds. A fresh checkout without the key keeps the player hidden. Verify distribution rights before making audio available.
+
+## Ask Rito
+
+Set `BOT_API_KEY` as a server secret in Vercel Production, then deploy. The portfolio function uses Groq with `openai/gpt-oss-20b`. To test Groq on localhost, add the same variable to the ignored `.env.local` and restart Vite. Without it, localhost uses Ollama. Never prefix this key with `VITE_`. See [workspace testing](docs/workspace.md) for privacy and fallback behavior.
+
+For optional visitor-approved conversation emails, configure `GMAIL_APP_PASSWORD` and `CHAT_EMAIL_FROM` as described in [email setup](docs/workspace.md#optional-email-updates). Sharing starts off for every conversation.
 
 ## Verification and delivery
 
@@ -70,6 +78,6 @@ The first command runs ESLint, Node tests and a production build. Playwright sta
 
 Work on a feature branch and review changes against `main`. GitHub Actions runs the checks and browser tests for pushes and pull requests. Review dependency changes with `npm audit` and verify the preview before merging.
 
-For deployment, import this repository into Vercel with the repository root as the project root, Vite as the framework, Node 24 and `main` as the production branch. [vercel.json](vercel.json) runs `npm run check` during builds. Browser tests run separately on GitHub. Require the `verify` check in GitHub branch rules to enforce it before merging. Test `ls`, a project summary and the résumé locally before pushing. Git deployments are disabled for `feat/portfolio-studio` during review. To roll back, revert the introducing commit on a branch and run the same checks.
+For deployment, import this repository into Vercel with the repository root as the project root, Vite as the framework, Node 24 and `main` as the production branch. [vercel.json](vercel.json) runs `npm run check` during builds. Browser tests run separately on GitHub. Require the `verify` check in GitHub branch rules to enforce it before merging. Test `ls`, a project summary and the résumé locally before pushing. Git deployments are disabled for `feat/portfolio-studio` and `feat/rito-workspace` during review. To roll back, revert the introducing commit on a branch and run the same checks.
 
 See [the release checklist](docs/review.md) for controls, mobile interactions and hosted verification.

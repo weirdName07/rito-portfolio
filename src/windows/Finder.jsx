@@ -1,6 +1,6 @@
 import { projectPath } from "../project-routes";
 import { openStudio } from "../projects";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronLeft, Search } from "lucide-react";
 import { WindowControls } from "#components";
 import WindowWrapper from "#hoc/WindowWrapper";
@@ -15,6 +15,8 @@ function Folders({ locations, studies }) {
   const openWindow = useWindowStore(state => state.openWindow);
   const { activeKey, setActiveKey } = useLocationStore();
   const [query, setQuery] = useState("");
+  const dialog=useRef(null);
+  const [peek,preview]=useState(null);
   const [shared, setShared] = useState("");
   const favorites = Object.values(locations);
   const projects = locations.work.children;
@@ -22,6 +24,19 @@ function Folders({ locations, studies }) {
   const study = !current.type && studies[current.id];
   const results = query.trim() ? [...projects, ...locations.about.children, ...locations.resume.children]
     .filter(item => item.name.replace("SENT1NEL", "SENT1NEL Sentinel").toLowerCase().includes(query.toLowerCase().trim())) : current.children;
+
+  function closePeek(launch) {
+    const node = dialog.current;
+    const finish = () => {
+      node.close();
+      if (launch) openItem(peek);
+    };
+    if (!node.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+    if (node.getAnimations().some(animation=>animation.id==="dismiss-preview")) return;
+    node.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.9)"}],{
+      id:"dismiss-preview",duration:190,easing:"ease-in"
+    }).onfinish=finish;
+  }
 
   function openItem(item) {
     setQuery("");
@@ -46,6 +61,10 @@ function Folders({ locations, studies }) {
 
   return (
     <div className="finder-body">
+      <dialog className="peek" ref={dialog} aria-label="Quick Look" onCancel={event=>{event.preventDefault();closePeek(false);}} onKeyDown={e=>{if(e.key==="Escape" || e.code==="Space"){e.preventDefault();e.stopPropagation();closePeek(false);}}}>
+        {peek && <><img src={peek.imageUrl || peek.icon} alt=""/><strong>{peek.name}</strong><p>{peek.kind==="folder"?studies[peek.id]?.goal:peek.description?.toString().slice(0,240) || peek.fileType}</p>
+          <button onClick={()=>closePeek(true)}>Open</button><button onClick={()=>closePeek(false)}>Done</button></>}
+      </dialog>
       <div className="sidebar">
         {list("Favourites", favorites)}
         {list("Work", projects)}
@@ -63,7 +82,7 @@ function Folders({ locations, studies }) {
           <ul className="content" aria-label={current.name}>
             {results.map(item => (
               <li key={item.name}>
-                <button onClick={() => openItem(item)}>
+                <button onKeyDown={e=>{if(e.code==="Space"){e.preventDefault();preview(item);dialog.current.showModal();}}} onClick={() => openItem(item)}>
                   <img src={item.icon} alt="" />
                   <span>{item.name}</span>
                 </button>

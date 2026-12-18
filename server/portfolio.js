@@ -26,7 +26,14 @@ export const socials = [
   },
 ];
 
-export const gallery = [{ id: 1, img: "/images/gal1.jpg" }];
+export const gallery = [
+  { name: "Rito at Mu Sigma", url: "/images/new-rito01.jpeg", focus: "50% 46%" },
+  { name: "Rito with a microphone", url: "/images/gal1.jpg", focus: "50% 5%" },
+  { name: "Bono", url: "/images/mydog-bono.jpeg", focus: "64% 78%" },
+  { name: "Rito at AWS", url: "/images/new-rito02.jpeg", focus: "50% 59%" },
+  { name: "Mirror selfie", url: "/images/new-rito03.jpeg", focus: "42% 34%" },
+  { name: "Rito at night", url: "/images/rito02.jpg", focus: "50% 47%" },
+];
 
 const WORK_LOCATION = {
   id: 1, type: "work", name: "Work", icon: "/icons/work.svg", kind: "folder",
@@ -46,32 +53,16 @@ const ABOUT_LOCATION = {
   icon: "/icons/info.svg",
   kind: "folder",
   children: [
-    {
-      id: 1,
-      name: "me.png",
+    ...gallery.map((photo, index) => ({
+      id: index + 1,
+      name: photo.name + "." + photo.url.split(".").pop(),
       icon: "/images/image.png",
       kind: "file",
       fileType: "img",
-      imageUrl: "/images/rito02.jpg",
-    },
+      imageUrl: photo.url,
+    })),
     {
-      id: 2,
-      name: "exhausted-me.png",
-      icon: "/images/image.png",
-      kind: "file",
-      fileType: "img",
-      imageUrl: "/images/rito01.jpg",
-    },
-    {
-      id: 3,
-      name: "paying-attention-me.png",
-      icon: "/images/image.png",
-      kind: "file",
-      fileType: "img",
-      imageUrl: "/images/rito03.png",
-    },
-    {
-      id: 4,
+      id: gallery.length + 1,
       name: "about-me.txt",
       icon: "/images/txt.png",
       kind: "file",
