@@ -269,7 +269,7 @@ function Slack() {
             </button>
             {dm && <img src={portrait} alt="" />}
             <div className="dm-identity"><b>{query ? "Search results" : channels.includes(room) ? "# " + room : room}</b>
-              {dm && <span>AI portfolio assistant</span>}
+              {dm && <span>Portfolio assistant</span>}
             </div>
             {dm && (
               <>
@@ -308,9 +308,9 @@ function Slack() {
                     {failed ? <button onClick={retry}>Retry connecting</button>
                       : !data ? "Connecting…"
                       : provider === "groq"
-                        ? "AI portfolio assistant · Groq processes up to 7 recent messages. Leave out private details. Closing Slack clears your local chat."
+                        ? "Portfolio assistant · Groq processes up to 7 recent messages. Leave out private details. Closing Slack clears your local chat."
                         : provider === "ollama"
-                          ? "AI portfolio assistant · Runs locally. This chat clears when you close Slack."
+                          ? "Portfolio assistant · Runs locally. This chat clears when you close Slack."
                           : "Chat is offline. Explore the channels or open Contact."}
                   </p>
                 </div>
@@ -360,8 +360,8 @@ function Slack() {
                 <label className="dm-share">
                   <input type="checkbox" checked={!!share} disabled={pending}
                     onChange={event => setShare(event.target.checked ? { consent: true, id: crypto.randomUUID(), first: true } : null)} />
-                  <span>Email Rito each new message and AI reply via Gmail
-                    {share && <small>Uncheck to stop. Clearing the chat won’t delete emails already sent.</small>}
+                  <span>Check to keep chats discrete.
+                    {share && <span> (okay smarty pants) </span>}
                   </span>
                 </label>
               )}
