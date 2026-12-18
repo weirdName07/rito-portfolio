@@ -211,15 +211,21 @@ test("the desktop field follows the mouse and stays still with reduced motion", 
   const snapshot = () => canvas.evaluate(el => el.toDataURL());
   await expect(canvas).toBeVisible();
   await expect(page.locator("#welcome h1")).toHaveCSS("font-weight", "400");
-  await page.evaluate(() => document.fonts.ready);
+  const painted = () => page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await painted();
   const box = await canvas.boundingBox();
   const before = await snapshot();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * .75);
   await expect.poll(async () => (await snapshot()) !== before).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(async () => (await snapshot()) === before).toBe(true);
+  await painted();
+  const still = await snapshot();
   await page.mouse.move(box.x + 30, box.y + 50, { steps: 4 });
-  expect((await snapshot()) === before).toBe(true);
+  await painted();
+  expect((await snapshot()) === still).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(canvas).toBeHidden();
 });

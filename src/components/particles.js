@@ -86,7 +86,8 @@ export function attachParticles(canvas) {
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
       context.setTransform(scale, 0, 0, scale, 0, 0);
-      schedule();
+      cancelAnimationFrame(frame);
+      draw();
     }
     function leave() {
       target = 0;
