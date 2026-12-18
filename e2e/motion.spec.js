@@ -1,8 +1,10 @@
+import { unlock } from "./unlock";
 import { expect, test } from "@playwright/test";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 test.beforeEach(async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await unlock(page);
 });
 
 test("minimize and close stay above the next active window until the last frame", async ({ page }) => {

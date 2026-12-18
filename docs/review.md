@@ -15,6 +15,10 @@
 10. On a phone, tap the Dynamic Island before starting music. Check that it opens silently. Try Play, Previous, Next, Replay, Repeat, seeking and the queue. Collapse the player and confirm that the island responds to the audio. Reopen it and pause.
 11. Check the LinkedIn photo, profile details and link in Safari. Review the Now entries and both book notes before publishing.
 
+## Startup and audio continuity
+
+Open the site in a new tab and check that the lock screen appears before the desktop or home screen. Start a track, seek past the first minute and refresh. The lock player should show the same song and position. Unlock to continue, pause and refresh again. Verify that the playback position stays fixed until Play. Test on desktop and mobile. Direct project links should open the requested study after unlocking.
+
 ## Motion and phone checks
 
 - Overlap two windows. Minimize the front window and restore it. Immediately close the other window. Check that the latest animation remains above both windows and returns focus correctly.

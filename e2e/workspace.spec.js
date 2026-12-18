@@ -1,8 +1,10 @@
+import { unlock } from "./unlock";
 import { test, expect } from "@playwright/test";
 import { Buffer } from "node:buffer";
 const btn = (p, name) => p.getByRole("button", { name, exact: true });
 test.beforeEach(async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await unlock(page);
 });
 
 test("DM conversation, follow-up, search, saved messages and clearing", async ({ page }) => {
@@ -86,6 +88,7 @@ test("mobile home icons can be rearranged and the new order persists", async ({ 
   await btn(page, "Gallery").click();
   await btn(page, "Done").click();
   await page.reload();
+  await unlock(page);
   await expect(page.locator(".phone-grid button").first()).toHaveAttribute("data-id", "slack");
 });
 

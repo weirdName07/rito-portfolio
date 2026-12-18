@@ -1,7 +1,9 @@
+import { unlock } from "./unlock";
 import { test, expect } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await unlock(page);
   await page.getByRole("button", { name: "Terminal", exact: true }).click();
 });
 

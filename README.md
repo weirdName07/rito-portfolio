@@ -50,7 +50,7 @@ Vite development and preview use the same handler as Vercel via [server/vite-api
 
 ## Music
 
-The portfolio loads silently. Use the menu bar or Control Center to start playback. Control Center also supports seeking, playlist navigation, volume and mute.
+Each visit starts at the lock screen. Enter as guest on desktop or swipe up on a phone. A fresh tab starts silently. On a refresh in the same tab, the lock screen restores the last track and position. Unlocking resumes only a track that was playing before the refresh. Paused music stays paused. Use the menu bar or Control Center to start playback. Control Center also supports seeking, playlist navigation, volume and mute.
 
 On phones, tap the Dynamic Island to open the player. Swipe up to collapse it. The visualizer reads the current track through Web Audio when available.
 

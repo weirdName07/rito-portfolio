@@ -1,6 +1,10 @@
+import { unlock } from "./unlock";
 import { test, expect } from "@playwright/test";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
-const start = page => page.goto("/", { waitUntil: "domcontentloaded" });
+const start = async page => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await unlock(page);
+};
 
 test("the dashboard drills down and runs a query on the same filings", async ({ page }) => {
   await start(page);
@@ -31,6 +35,7 @@ test("recruiter mode and the skills explorer lead to the right case study", asyn
   await expect(page.locator(".study h3")).toHaveText("ATLAS");
   await expect(page.locator(".study")).toContainText("Copy project link");
   await page.goto("/projects/atlas/");
+  await unlock(page);
   await expect(page.locator(".study h3")).toHaveText("ATLAS");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /cards\/atlas.jpg$/);
 });
