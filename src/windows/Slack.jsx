@@ -27,8 +27,7 @@ const portrait = "/images/rito-linkedin.jpeg";
 const name = "Ritosuvra Ray";
 const channels = ["projects", "reading-room", "off-topic"];
 const starters = ["What did you do at Mu Sigma?", "Show me ATLAS", "What are you reading?"];
-const hello =
-  "hey, i’m Rito’s AI. you can ask me about the work, what i’m building or why i can spend an entire evening looking at shipping routes.";
+const hello = "hey, i’m Rito 👋 how’s it going? always up for a chat.";
 const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const clock = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 function Message({ item, saved, save }) {
@@ -44,7 +43,7 @@ function Message({ item, saved, save }) {
       )}
       <div>
         <strong>{me ? "You" : name}</strong>
-        {!me && <small>AI</small>} <time>{item.time}</time>
+        <time>{item.time}</time>
         <p>{item.content}</p>
         {item.id && (
           <button className="dm-link" onClick={() => openProject(item.id)}>
@@ -252,7 +251,7 @@ function Slack() {
           </h4>
           <button aria-pressed={room === name} onClick={() => navigate(name)}>
             <img src={portrait} alt="" />
-            {name} <small>AI</small>
+            {name}
           </button>
           <button onClick={() => open("contact")}>
             <AtSign size={16} /> Contact Rito ↗
@@ -264,10 +263,11 @@ function Slack() {
               {drawer ? <X /> : <Menu />}
             </button>
             {dm && <img src={portrait} alt="" />}
-            <b>{query ? "Search results" : channels.includes(room) ? "# " + room : room}</b>
+            <div className="dm-identity"><b>{query ? "Search results" : channels.includes(room) ? "# " + room : room}</b>
+              {dm && <span>AI portfolio assistant</span>}
+            </div>
             {dm && (
               <>
-                <small>AI</small>
                 <button aria-label="Clear conversation" onClick={() => confirm(!clear)}>
                   <Trash2 size={17} />
                 </button>
