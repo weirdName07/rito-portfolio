@@ -38,9 +38,9 @@
 .swatches span { display: block; height: 54px; border-radius: 9px; margin-bottom: 6px; background: center/cover; }
 .swatches [aria-pressed=true] span { outline: 2px solid var(--blue); outline-offset: 1px; }
 .lock-screen { background: #15203952; backdrop-filter: blur(40px); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; gap: 16px; }
-.lock-screen img { width: 116px; height: 116px; object-fit: cover; border-radius: 50%; box-shadow: var(--shadow); }
+.lock-screen > img { width: 116px; height: 116px; object-fit: cover; border-radius: 50%; box-shadow: var(--shadow); }
 .lock-screen h2 { font-weight: 600; font-size: 22px; }
-.lock-screen button { display: flex; align-items: center; background: #fff3; padding: 9px 14px; gap: 9px; border-radius: 20px; }
+.lock-screen > button { display: flex; align-items: center; background: #fff3; padding: 9px 14px; gap: 9px; border-radius: 20px; }
 @media (max-width: 840px) {
   .menubar button, .menubar span { padding-inline: 6px; }
   .menubar time { display: none; }
