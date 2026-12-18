@@ -1,5 +1,3 @@
-import { env } from "node:process";
-
 const artwork = path => "https://is1-ssl.mzstatic.com/image/thumb/" + path + "/300x300bb.jpg";
 const herLoss = artwork("Music112/v4/e1/6e/6a/e16e6a89-3e6d-1936-1a9c-b51680bcd4c1/22UM1IM29132.rgb.jpg");
 
@@ -14,12 +12,6 @@ const songs = [
     artwork("Music116/v4/7f/97/dd/7f97ddab-43e6-6e83-923a-e243d37d722c/5054197770555.jpg")],
 ];
 
-export function createPlaylist(base, available = () => true) {
-  const root = base?.trim().replace(/\/+$/, "");
-  if (!root) return [];
-  return songs.filter(([id]) => available(id)).map(([id, name, artist, cover]) => ({
-    id, name, artist, cover, source: root + "/" + id + ".mp3",
-  }));
-}
-
-export const playlist = createPlaylist(env.PORTFOLIO_MUSIC_BASE?.trim() || "/music");
+export const playlist = songs.map(([id, name, artist, cover]) => ({
+  id, name, artist, cover, source: "/api/portfolio?view=audio&track=" + id,
+}));

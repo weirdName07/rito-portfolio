@@ -11,7 +11,7 @@ function desktop() {
 
 const WindowWrapper = (Component, id) => {
   function Wrapped(props) {
-    const { zIndex, minimized, maximized } = useWindowStore(state => state.windows[id]);
+    const { zIndex, minimized, maximized, closing } = useWindowStore(state => state.windows[id]);
     const active = useWindowStore(frontWindow) === id;
     const { focusWindow, toggleMaximize } = useWindowStore.getState();
     const ref = useRef(null);
@@ -85,7 +85,7 @@ const WindowWrapper = (Component, id) => {
         <section ref={ref} id={id} tabIndex={-1} aria-label={applications[id][0]}
           className={"app-window" + (maximized ? " maximized" : "")}
           style={{ ...(maximized ? {} : rect), zIndex }}
-          data-active={active} data-minimized={minimized} inert={minimized}
+          data-active={active} data-minimized={minimized} inert={minimized || !!closing}
           onPointerDownCapture={start} onPointerMove={move} onPointerUp={finish}
           onPointerCancel={finish} onLostPointerCapture={finish}
           onFocusCapture={() => focusWindow(id)}

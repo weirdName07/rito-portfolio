@@ -1,10 +1,9 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { createPlaylist } from "./music.js";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import api from "../api/portfolio.js";
 
-// Run the same Web Request handler in Vite dev and preview as in production.
-function mount(server, local = false) {
+// Serve the same Web Request handler in dev, production preview and Vercel.
+function mount(server) {
   server.middlewares.use(async (req, res, next) => {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname !== "/api/portfolio") return next();
@@ -15,21 +14,18 @@ function mount(server, local = false) {
         body: req.method === "POST" ? req : undefined,
         duplex: "half",
       });
-      const localMusic = local && req.method === "GET" && url.searchParams.get("view") === "music";
-      const response = localMusic
-        ? Response.json({ tracks: createPlaylist("/music", id => existsSync(join(server.config.publicDir, "music", id + ".mp3"))) },
-          { headers: { "Cache-Control": "no-store" } })
-        : await api.fetch(request);
+      const response = await api.fetch(request);
       res.writeHead(response.status, Object.fromEntries(response.headers));
-      res.end(new Uint8Array(await response.arrayBuffer()));
+      if (response.body) await pipeline(Readable.fromWeb(response.body), res);
+      else res.end();
     } catch (error) {
-      next(error);
+      if (!res.destroyed) next(error);
     }
   });
 }
 
 export default {
   name: "portfolio-api",
-  configureServer: server => mount(server, true),
+  configureServer: mount,
   configurePreviewServer: mount,
 };

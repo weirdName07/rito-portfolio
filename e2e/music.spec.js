@@ -1,11 +1,10 @@
-import { createPlaylist } from "../server/music.js";
+import { playlist as library } from "../server/music.js";
 import { Buffer } from "node:buffer";
 import { test, expect } from "@playwright/test";
 
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
-const library = createPlaylist("/music");
-const mockTracks = /\/music\/[\w-]+\.mp3$/;
+const mockTracks = "**/api/portfolio?view=audio&track=*";
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/portfolio?view=music", route => route.fulfill({ json: { tracks: library } }));
@@ -115,7 +114,7 @@ test("loading and ordinary interactions stay silent until explicit playback", as
 });
 
 test("a failed song waits for an explicit retry or another selection", async ({ page }) => {
-  await page.route("**/music/wnba.mp3", route => route.abort());
+  await page.route("**/api/portfolio?view=audio&track=wnba", route => route.abort());
   await button(page, "Control Center").click();
   await button(page, "Play").click();
   const music = page.locator(".music-card");

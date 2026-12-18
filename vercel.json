@@ -1,4 +1,7 @@
 {
   "framework": "vite",
-  "buildCommand": "npm run check"
+  "buildCommand": "npm run check",
+  "functions": {
+    "api/portfolio.js": { "includeFiles": "server/audio/*.enc" }
+  }
 }

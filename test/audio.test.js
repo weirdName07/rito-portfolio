@@ -1,41 +1,46 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { statSync } from "node:fs";
-import { join } from "node:path";
 import { includeAsset } from "../server/build-assets.js";
-import { createPlaylist } from "../server/music.js";
+import { playlist } from "../server/music.js";
+import { byteRange } from "../server/stream.js";
+import { seal, unseal } from "../server/audio-codec.js";
 
-test("the development catalog only lists files that exist and keeps playback order", () => {
-  const all = createPlaylist("/music/");
-  assert.deepEqual(all.map(item => item.id),
+test("catalog only references the stream endpoint and ships no static audio", () => {
+  assert.deepEqual(playlist.map(item => item.id),
     ["wnba", "hours-in-silence", "3am-on-glenwood", "delilah", "adore-u"]);
-  for (const track of all) assert.equal(track.source, "/music/" + track.id + ".mp3");
-  assert.deepEqual(createPlaylist("/music", id => id === "adore-u"), [all[4]]);
-  assert.deepEqual(createPlaylist("/music", () => false), []);
-});
-
-test("each track keeps its album artwork across local and hosted playback", () => {
-  const covers = createPlaylist("/music").map(track => track.cover);
-  assert.ok(covers.every(url => url?.startsWith("https://")));
-  assert.equal(new Set(covers).size, 4);
-  assert.equal(covers[1], covers[2]); // Both tracks are from Her Loss.
-  assert.deepEqual(createPlaylist("https://assets.example.org/catalog").map(track => track.cover), covers);
-});
-
-test("the build includes every catalog file and excludes other MP3s", () => {
-  for (const { source } of createPlaylist("/music")) {
-    const file = join("public", source);
-    assert.equal(includeAsset(file), true);
-    assert.ok(statSync(file).size > 0);
+  for (const { id, source, cover } of playlist) {
+    assert.equal(source, "/api/portfolio?view=audio&track=" + id);
+    assert.ok(cover.startsWith("https://"));
+    assert.ok(statSync("server/audio/" + id + ".enc").size > 28);
   }
-  assert.equal(includeAsset("public/music/new.MP3"), false);
-  assert.equal(includeAsset("public/other/wnba.mp3"), false);
+  assert.equal(new Set(playlist.map(t => t.cover)).size, 4);
+  assert.equal(playlist[1].cover, playlist[2].cover);
+  for (const path of ["public/music/wnba.mp3", "music/new.MP3", "server/audio/wnba.enc", ".DS_Store"]) {
+    assert.equal(includeAsset(path), false);
+  }
   assert.equal(includeAsset("files/resume-DA.pdf"), true);
-  assert.equal(includeAsset(".DS_Store"), false);
 });
 
-test("an external catalog supports full MP3s without a preview endpoint", () => {
-  const [track] = createPlaylist("https://assets.example.org/catalog/");
-  assert.equal(track.source, "https://assets.example.org/catalog/wnba.mp3");
-  assert.ok(!("sample" in track));
+test("authenticated audio rejects corruption, swapped tracks and the wrong key", () => {
+  const bytes = randomBytes(1000);
+  const key = randomBytes(32);
+  const packed = seal("one", bytes, key);
+  assert.deepEqual(unseal("one", packed, key), bytes);
+  assert.throws(() => unseal("two", packed, key));
+  assert.throws(() => unseal("one", packed, randomBytes(32)));
+  packed[100] ^= 1;
+  assert.throws(() => unseal("one", packed, key));
+});
+
+test("playback accepts partial, open-ended and suffix ranges and rejects invalid ranges", () => {
+  assert.deepEqual(byteRange(null, 500), [0, 499]);
+  assert.deepEqual(byteRange("bytes=100-300", 500), [100, 300]);
+  assert.deepEqual(byteRange("bytes=250-", 500), [250, 499]);
+  assert.deepEqual(byteRange("bytes=100-501", 500), [100, 499]);
+  assert.deepEqual(byteRange("bytes=-22", 500), [478, 499]);
+  for (const bad of ["bytes=-", "bytes=500-", "bytes=2-1", "bytes=1-2,4-5", "bytes=-0"]) {
+    assert.equal(byteRange(bad, 500), null);
+  }
 });

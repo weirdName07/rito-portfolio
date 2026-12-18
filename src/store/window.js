@@ -25,6 +25,7 @@ const useWindowStore = create(persist(immer(set => ({
     const win = state.windows[id];
     if (!win) return;
     win.isOpen = true;
+    win.closing = false;
     win.minimized = false;
     if (data) win.data = data;
     raise(state, id);
@@ -44,7 +45,16 @@ const useWindowStore = create(persist(immer(set => ({
     raise(state, id);
   }),
   closeWindow: id => set(state => {
-    state.windows[id] = WINDOW_CONFIG[id];
+    const win = state.windows[id];
+    if (!win?.isOpen) return;
+    if (win.minimized) state.windows[id] = WINDOW_CONFIG[id];
+    else {
+      win.isOpen = false;
+      win.closing = true;
+    }
+  }),
+  finishClose: id => set(state => {
+    if (state.windows[id].closing) state.windows[id] = WINDOW_CONFIG[id];
   }),
 })), {
   name: "macos-portfolio-window-store",
@@ -52,7 +62,9 @@ const useWindowStore = create(persist(immer(set => ({
   migrate: (saved, version) => version === 2
     ? { ...saved, windows: { ...WINDOW_CONFIG, ...saved.windows } } : {},
   partialize: ({ windows, nextZIndex }) => ({
-    windows: { ...windows, txtfile: WINDOW_CONFIG.txtfile, imgfile: WINDOW_CONFIG.imgfile },
+    windows: Object.fromEntries(Object.entries(windows).map(([id, win]) => [
+      id, win.closing || id === "txtfile" || id === "imgfile" ? WINDOW_CONFIG[id] : win,
+    ])),
     nextZIndex,
   }),
 }));

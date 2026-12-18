@@ -200,10 +200,55 @@ test("a blocked page still has a preview and browser link", async ({ page }) => 
 });
 
 test("the welcome screen leads to the analytics projects", async ({ page }) => {
-  await expect(page.locator("#welcome h1")).toHaveText("Portfolio.");
+  await expect(page.locator("#welcome h1")).toHaveText("Welcome to Rito’s Personal Portfolio");
   await page.locator(".desktop-files").getByText("Projects").click();
   await page.locator("#finder .content").getByText("Workforce Attrition").click();
   await expect(page.locator(".study")).toContainText("SHAP");
+});
+
+test("the desktop field follows the mouse and stays still with reduced motion", async ({ page }) => {
+  const canvas = page.locator("#welcome canvas");
+  const snapshot = () => canvas.evaluate(el => el.toDataURL());
+  await expect(canvas).toBeVisible();
+  await expect(page.locator("#welcome h1")).toHaveCSS("font-weight", "400");
+  const painted = () => page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await painted();
+  const box = await canvas.boundingBox();
+  const before = await snapshot();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * .75);
+  await expect.poll(async () => (await snapshot()) !== before).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await painted();
+  const still = await snapshot();
+  await page.mouse.move(box.x + 30, box.y + 50, { steps: 4 });
+  await painted();
+  expect((await snapshot()) === still).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(canvas).toBeHidden();
+});
+
+test("close fades an inert window and a rapid reopen cancels dismissal", async ({ page }) => {
+  await dock(page, "Terminal").click();
+  const terminal = page.locator("#terminal");
+  await terminal.waitFor();
+  const closing = await page.evaluate(() => {
+    const el = document.getElementById("terminal");
+    el.querySelector(".close").click();
+    return new Promise(resolve => requestAnimationFrame(() => {
+      const exit = el.getAnimations().find(a => a.id === "close");
+      const started = el.inert && exit?.playState === "running";
+      document.querySelector("#dock [data-id=terminal]").click();
+      resolve(started);
+    }));
+  });
+  expect(closing).toBe(true);
+  await expect(terminal).not.toHaveAttribute("inert");
+  await expect(page.getByRole("textbox", { name: "Terminal command" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(terminal).toHaveCount(0);
 });
 
 test("window animations honour the system motion setting", async ({ page }) => {

@@ -1,3 +1,4 @@
+import { musicKey, playerCookie, streamTrack } from "../server/stream.js";
 import { linkPreview } from "../server/link-preview.js";
 import { playlist } from "../server/music.js";
 import { article } from "../server/reading.js";
@@ -18,7 +19,14 @@ export default {
       if (view === "finder") return json({ locations, studies });
       if (view === "contact") return json({ profile, socials });
       if (view === "about") return json({ profile, featured });
-      if (view === "music") return json({ tracks: playlist });
+      if (view === "audio") return streamTrack(request, params.get("track"));
+      if (view === "music") {
+        const key = musicKey();
+        if (!key) return json({ tracks: [] });
+        return json({ tracks: playlist }, 200, {
+          "Set-Cookie": playerCookie(key, request.url.startsWith("https:")),
+        });
+      }
       if (view === "safari") return json({ article, featured, socials, profile });
       if (view === "gallery") return json({ photos: [
         ...locations.about.children.filter(item => item.imageUrl).map(item => ({ url: item.imageUrl, name: item.name })),

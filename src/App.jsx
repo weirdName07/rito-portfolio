@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { Welcome, Dock } from "#components";
 import useWindowStore, { frontWindow } from "#store/window";
 import Desktop from "./components/Desktop";
@@ -20,7 +20,32 @@ const apps = {
 function DesktopWindow({ name }) {
   const Window = apps[name];
   const isOpen = useWindowStore(state => state.windows[name].isOpen);
-  if (!isOpen) return null;
+  const closing = useWindowStore(state => state.windows[name].closing);
+
+  // Keep the live surface (including PDFs and iframes) until its exit finishes.
+  useLayoutEffect(() => {
+    if (!closing) return;
+    const finish = () => useWindowStore.getState().finishClose(name);
+    const el = document.getElementById(name);
+    if (!el?.animate || matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        getComputedStyle(el).visibility === "hidden") {
+      finish();
+      return;
+    }
+    const { transform, opacity } = getComputedStyle(el);
+    el.getAnimations().forEach(animation => animation.cancel());
+    const exit = el.animate([
+      { transform, opacity },
+      { transform: "translateY(8px) scale(.92)", opacity: 0 },
+    ], { id: "close", duration: 220, easing: "cubic-bezier(.32,0,.38,1)", fill: "forwards" });
+    exit.onfinish = finish;
+    return () => {
+      exit.onfinish = null;
+      exit.cancel();
+    };
+  }, [closing, name]);
+
+  if (!isOpen && !closing) return null;
   return (
     <Suspense fallback={<div role="status" className="abs-center rounded-md bg-white px-4 py-2">Loading…</div>}>
       <Window />
