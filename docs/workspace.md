@@ -4,9 +4,11 @@
 
 Open **Ask Rito** from the Dock, the phone grid, Spotlight, or with `slack` in Terminal. The app is a Slack-style simulation inside the portfolio. It has no Slack account, workspace permissions or outbound messaging.
 
-Use the local preview on `localhost` or `127.0.0.1` with Ollama running on port 11434. The default model is `qwen3.5:9b`. Set `RITO_MODEL` in the ignored `.env.local` to another locally installed chat model and restart Vite if needed. Use a local-only model. Vercel rejects chat requests. A production provider still needs a separate decision about cost, privacy, abuse limits and retention.
+With `BOT_API_KEY` set in Vercel Production or the ignored local `.env.local`, the server streams replies from Groq using `openai/gpt-oss-20b`. Restart Vite after changing keys. Preview deployments and production without a key show channels and Contact with chat disabled. On localhost without a key, start Ollama on port 11434. Its default model is `qwen3.5:9b`. Set `RITO_MODEL` to use another installed model.
 
-Each request includes at most seven alternating turns. The model receives a short style guide and public portfolio details from [the local adapter](../server/ask.js). The adapter uses examples and selects relevant topics for each conversation. It does not train model weights or save conversations. Saved messages live in memory while the window is open. Closing Slack clears the conversation. Ollama manages its own runtime. Press Stop to return the question to the composer. Do not paste personal or confidential information.
+The function limits chat to 12 requests per minute per client per running instance. Configure provider spending limits separately. Review [Groq data controls](https://console.groq.com/docs/your-data) for provider retention settings.
+
+Each request includes at most seven alternating turns. The model receives a short style guide and public portfolio details from [the server adapter](../server/ask.js). The adapter uses examples and selects relevant topics for each conversation. It does not train model weights or save conversations. Saved messages live in memory while the window is open. Closing Slack clears the conversation. Groq receives the recent messages and public context when enabled. Simple greetings stay on the portfolio server. Press Stop to return the question to the composer. Do not paste personal or confidential information.
 
 Test a casual question, a precise follow-up and a question whose answer is absent. Review the voice, numbers and handling of unknowns. The assistant can make mistakes. Case-study buttons use a fixed list of portfolio projects. Model output is plain text.
 

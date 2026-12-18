@@ -28,7 +28,6 @@ const name = "Ritosuvra Ray";
 const channels = ["projects", "reading-room", "off-topic"];
 const starters = ["What did you do at Mu Sigma?", "Show me ATLAS", "What are you reading?"];
 const hello = "hey, i’m Rito 👋 how’s it going? always up for a chat.";
-const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const clock = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 function Message({ item, saved, save }) {
   const me = item.role === "user";
@@ -82,6 +81,8 @@ function Channel({ channel, data, open }) {
 
 function Slack() {
   const { data, failed, retry } = usePortfolio("studio");
+  const provider = data?.chatProvider;
+  const available = provider === "ollama" || provider === "groq";
   const open = useWindowStore((state) => state.openWindow);
   const [room, go] = useState(name);
   const [drawer, show] = useState(false);
@@ -120,7 +121,7 @@ function Slack() {
   }
   async function send(value) {
     const prompt = value.trim();
-    if (!local || request.current || pending || !prompt) return;
+    if (!available || request.current || pending || !prompt) return;
     const control = new AbortController();
     request.current = control;
     const next = [...entries, { role: "user", content: prompt, time: clock() }];
@@ -146,6 +147,7 @@ function Slack() {
         throw Error(
           response.status === 429
             ? "Too many messages. Give it a minute."
+            : provider === "groq" ? "Couldn’t reach the chat. Try again in a moment."
             : "Couldn’t reach the local AI. Check Ollama and try again.",
         );
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -299,9 +301,13 @@ function Slack() {
                   <img src={portrait} alt="" />
                   <h3>{name}</h3>
                   <p>
-                    {local
-                      ? "AI portfolio assistant · Runs locally. This chat clears when you close Slack."
-                      : "AI chat is available in the local preview. Explore the channels or open Contact."}
+                    {failed ? <button onClick={retry}>Retry connecting</button>
+                      : !data ? "Connecting…"
+                      : provider === "groq"
+                        ? "AI portfolio assistant · Groq processes up to 7 recent messages. Leave out private details. Closing Slack clears your local chat."
+                        : provider === "ollama"
+                          ? "AI portfolio assistant · Runs locally. This chat clears when you close Slack."
+                          : "Chat is offline. Explore the channels or open Contact."}
                   </p>
                 </div>
                 <div className="dm-day">
@@ -324,7 +330,7 @@ function Slack() {
             {!dm && (query || !channels.includes(room)) && !hits.length && (
               <p>{query ? "No matching messages." : "Bookmark a message to find it here."}</p>
             )}
-            {dm && !entries.length && local && (
+            {dm && !entries.length && available && (
               <div className="dm-suggestions">
                 {starters.map((prompt) => (
                   <button key={prompt} onClick={() => send(prompt)}>
@@ -344,7 +350,7 @@ function Slack() {
               ))}
             {dm && problem && <p role="alert">{problem}</p>}
           </div>
-          {dm && local ? (
+          {dm && available ? (
             <div className="dm-composer">
               <textarea
                 ref={input}

@@ -60,6 +60,10 @@ The server reads encrypted tracks from `server/audio`. Keep originals in `.priva
 
 For Vercel, add `PORTFOLIO_MUSIC_KEY` with the value from `.env.local` as a server environment variable for the intended deployment, then redeploy. Only grant access to trusted builds. A fresh checkout without the key keeps the player hidden. Verify distribution rights before making audio available.
 
+## Ask Rito
+
+Set `BOT_API_KEY` as a server secret in Vercel Production, then deploy. The portfolio function uses Groq with `openai/gpt-oss-20b`. To test Groq on localhost, add the same variable to the ignored `.env.local` and restart Vite. Without it, localhost uses Ollama. Never prefix this key with `VITE_`. See [workspace testing](docs/workspace.md) for privacy and fallback behavior.
+
 ## Verification and delivery
 
 ```sh
@@ -72,6 +76,6 @@ The first command runs ESLint, Node tests and a production build. Playwright sta
 
 Work on a feature branch and review changes against `main`. GitHub Actions runs the checks and browser tests for pushes and pull requests. Review dependency changes with `npm audit` and verify the preview before merging.
 
-For deployment, import this repository into Vercel with the repository root as the project root, Vite as the framework, Node 24 and `main` as the production branch. [vercel.json](vercel.json) runs `npm run check` during builds. Browser tests run separately on GitHub. Require the `verify` check in GitHub branch rules to enforce it before merging. Test `ls`, a project summary and the résumé locally before pushing. Git deployments are disabled for `feat/portfolio-studio` during review. To roll back, revert the introducing commit on a branch and run the same checks.
+For deployment, import this repository into Vercel with the repository root as the project root, Vite as the framework, Node 24 and `main` as the production branch. [vercel.json](vercel.json) runs `npm run check` during builds. Browser tests run separately on GitHub. Require the `verify` check in GitHub branch rules to enforce it before merging. Test `ls`, a project summary and the résumé locally before pushing. Git deployments are disabled for `feat/portfolio-studio` and `feat/rito-workspace` during review. To roll back, revert the introducing commit on a branch and run the same checks.
 
 See [the release checklist](docs/review.md) for controls, mobile interactions and hosted verification.

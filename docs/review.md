@@ -26,7 +26,11 @@ Open the site in a new tab and check that the lock screen appears before the des
 - On a phone, open Lock screen from Control Center. Verify the wallpaper, clock, media buttons and swipe up. Tap the artwork to enlarge it. The camera shortcut opens the portfolio gallery. The light shortcut changes screen tint. The signal and battery icons are decorative.
 - In Ask Rito, send a wave, try a casual follow-up and ask who is responding. The pinned header identifies the AI. Standalone greetings use short local replies and other turns go to the configured model.
 
+- Check the desktop photo widget after 30 seconds. Open the visible photo and switch to All photos. Verify Bono and the five portraits appear in Gallery and Finder.
+
 ## Hosting checks
+
+In Production, verify the Groq notice in Ask Rito. Ask “What’s your dog called?” and check for Bono. A wave alone only exercises the greeting. On a deployment without a key, check that Contact and the channels remain accessible.
 
 Check that no MP3s or encrypted files appear in the static build. On a trusted deployment with the server key set, verify five tracks, seek past 30 seconds and check that opening a copied stream URL directly fails. Without the key, the player should be hidden. Verify the PDF redactions on the deployed preview.
 

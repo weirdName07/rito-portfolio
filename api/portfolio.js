@@ -1,7 +1,6 @@
-import { env } from "node:process";
 import { news } from "../server/world.js";
 import economies from "../server/economies.json" with { type:"json" };
-import { ask } from "../server/ask.js";
+import { ask, chatProvider } from "../server/ask.js";
 import { allowed } from "../server/limits.js";
 import { studio } from "../server/studio.js";
 import { musicKey, playerCookie, streamTrack } from "../server/stream.js";
@@ -33,7 +32,7 @@ export default {
       if (view === "world") return json(economies);
       if (view === "news") return json(await news());
       if (view === "preview") return json(await linkPreview(params.get("site")));
-      if (view === "studio") return json(studio);
+      if (view === "studio") return json({ ...studio, chatProvider: chatProvider(request) });
       if (view === "finder") return json({ locations, studies });
       if (view === "contact") return json({ profile, socials });
       if (view === "about") return json({ profile, featured });
@@ -46,10 +45,10 @@ export default {
         });
       }
       if (view === "safari") return json({ article, featured, socials, profile });
-      if (view === "gallery") return json({ scenes: ["sunrise", "coast", "dusk", "forest"].map(name => ({ name, url: "/scenes/" + name + ".webp" })), photos: [
-        ...locations.about.children.filter(item => item.imageUrl).map(item => ({ url: item.imageUrl, name: item.name })),
-        ...gallery.map(photo => ({ url: photo.img, name: "Gallery photo " + photo.id })),
-      ] });
+      if (view === "gallery") return json({
+        scenes: ["sunrise", "coast", "dusk", "forest"].map(name => ({ name, url: "/scenes/" + name + ".webp" })),
+        photos: gallery,
+      });
       if (view === "terminal") return json(welcome());
       return json({ error: "Unknown portfolio view" }, 400);
     }
@@ -77,7 +76,7 @@ export default {
       return json({ error: "Invalid JSON" }, 400);
     }
 
-    if (view === "ask") return env.VERCEL ? json({error:"Local review only"},403) : ask(request, body);
+    if (view === "ask") return ask(request, body);
     const { command, cwd = "/" } = body ?? {};
     if (typeof command !== "string" || !command.trim() || command.length > 256 ||
         typeof cwd !== "string" || cwd.length > 128 || /[\p{Cc}]/u.test(command + cwd)) {

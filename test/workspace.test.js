@@ -6,12 +6,12 @@ import { analyze, summary } from "../src/windows/csv.js";
 import { runCommand } from "../server/terminal.js";
 
 const request = () =>
-  new Request("http://localhost/api/portfolio?view=ask", {
+  new Request("http://localhost:5182/api/portfolio?view=ask", {
     headers: { origin: "http://localhost:5182", "sec-fetch-site": "same-origin" },
   });
 const question = (content) => ({ role: "user", content });
 
-test("Ask Rito confines inference to local visitors and accepts only alternating text", async () => {
+test("Ask Rito rejects missing origin and accepts only alternating text", async () => {
   const messages = [question("What is ATLAS?")];
   assert.equal((await ask(new Request("https://example.org"), { messages })).status, 403);
   for (const invalid of [
@@ -21,7 +21,7 @@ test("Ask Rito confines inference to local visitors and accepts only alternating
     [...messages, ...messages],
     null,
   ]) {
-    assert.equal((await ask(request(), { messages: invalid })).status, 400);
+    assert.equal((await ask(request(), { messages: invalid }, assert.fail, {})).status, 400);
   }
   assert.equal(context(messages).project, 4);
   assert.equal(context([question("What did you do at Mu Sigma?")]).project, null);
@@ -40,7 +40,7 @@ test("Ask Rito sends facts, streams text only and never returns model reasoning"
         "",
       ].join("\n"),
     );
-  });
+  }, {});
   assert.equal(await response.text(), "hey there");
   assert.equal(response.headers.get("x-project"), "4");
 });
