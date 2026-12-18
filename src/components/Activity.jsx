@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { applications } from "#constants";
 import useWindowStore from "#store/window";
 import usePreferences from "#store/preferences";
@@ -24,39 +24,9 @@ function useAchievements() {
   );
 }
 
-export function Intro() {
+export function Achievements() {
   useAchievements();
-  const [active, set] = useState(
-    () =>
-      window.innerWidth >= 640 &&
-      !localStorage.getItem("rito-intro") &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      location.pathname === "/",
-  );
-  useEffect(() => {
-    if (!active) return;
-    const finish = () => set(false);
-    localStorage.setItem("rito-intro", "shown");
-    const timer = setTimeout(finish, 1550);
-    window.addEventListener("keydown", finish);
-    window.addEventListener("pointerdown", finish);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", finish);
-      window.removeEventListener("pointerdown", finish);
-    };
-  }, [active]);
-  return (
-    active && (
-      <div className="boot">
-        <div>
-          Rito<span>.</span>
-          <i />
-        </div>
-        <button onClick={() => set(false)}>Skip intro</button>
-      </div>
-    )
-  );
+  return null;
 }
 
 export default function Activity({ dismiss, music }) {

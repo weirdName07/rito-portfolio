@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { readPlayback, writePlayback } from "./playback";
+import { useLayoutEffect, useEffect, useRef, useState, useCallback } from "react";
 import { usePortfolio } from "./hooks/usePortfolio";
 import usePreferences from "#store/preferences";
 
 // One player for the page lifetime. Closing the panel must never stop playback.
-function createPlayer(audio, tracks, update) {
+function createPlayer(audio, tracks, update, saved) {
   let context, analyser, fading, gain;
   const gains = new WeakMap();
   function connect() {
@@ -28,12 +29,42 @@ function createPlayer(audio, tracks, update) {
     }
     if (context?.state !== "running") context?.resume().catch(() => {});
   }
-  let current = 0;
-  let status = "idle";
+  let current = Math.max(0, tracks.findIndex(track => track.id === saved?.id));
+  let staged = tracks[current].id === saved?.id ? saved : null;
+  let resume = staged?.playing === true;
+  let status = staged ? "paused" : "idle";
+  let lastWrite = 0;
+  function timeline() {
+    return staged || {
+      position: audio.currentTime,
+      duration: Number.isFinite(audio.duration) ? audio.duration : 0,
+    };
+  }
+
+  function save() {
+    if (status === "error" || status === "idle") return;
+    const { position, duration } = timeline();
+    writePlayback(tracks[current].id, position, duration, resume || status === "playing");
+    lastWrite = performance.now();
+  }
+
+  function seek(value) {
+    if (staged) {
+      staged = { ...staged, position: value };
+      audio.dispatchEvent(new Event("timeupdate"));
+    } else audio.currentTime = value;
+    save();
+  }
+  window.addEventListener("pagehide", save);
+  function background() {
+    if (document.hidden) save();
+  }
+  document.addEventListener("visibilitychange", background);
   let request = 0;
 
   function report(value) {
     status = value;
+    if (value === "playing" || value === "paused") save();
     update({ index: current, status });
   }
 
@@ -64,7 +95,7 @@ function createPlayer(audio, tracks, update) {
       return;
     const previous = audio;
     const outgoing = gain;
-    previous.ontimeupdate =
+    previous.onseeked = previous.onloadedmetadata = previous.ontimeupdate =
       previous.onended =
       previous.onpause =
       previous.onplaying =
@@ -91,9 +122,22 @@ function createPlayer(audio, tracks, update) {
     if (!transitionActive) finishFade();
     connect();
     const ticket = ++request;
+    resume = false;
+    const position = index === current ? staged?.position : 0;
+    staged = null;
     current = index;
     const url = new URL(tracks[index].source, window.location.href).href;
-    if (audio.src !== url || audio.error) audio.src = url;
+    if (audio.src !== url || audio.error) {
+      audio.src = url;
+      if (position > 0) {
+        // Set the initial playback position before play() and verify after metadata on WebKit.
+        audio.currentTime = position;
+        audio.onloadedmetadata = () => {
+          audio.onloadedmetadata = null;
+          if (position < audio.duration && Math.abs(audio.currentTime - position) > .5) audio.currentTime = position;
+        };
+      } else audio.onloadedmetadata = null;
+    }
     report("loading");
 
     function fail() {
@@ -116,7 +160,11 @@ function createPlayer(audio, tracks, update) {
 
   // Use the normal end event when crossfade is disabled or unsupported.
   function bind() {
-    audio.ontimeupdate = transition;
+    audio.onseeked = save;
+    audio.ontimeupdate = () => {
+      if (performance.now() - lastWrite > 1000) save();
+      transition();
+    };
     audio.onended = () => play((current + 1) % tracks.length);
     audio.onpause = () => {
       if (!audio.ended && audio.paused && status === "playing") {
@@ -142,6 +190,9 @@ function createPlayer(audio, tracks, update) {
       if (fading) fading.audio.volume = value;
     },
     getAnalyser: () => analyser,
+    timeline,
+    seek,
+    unlock() { if (resume) play(current); },
     play,
     toggle() {
       if (status === "playing" || status === "loading") {
@@ -154,7 +205,9 @@ function createPlayer(audio, tracks, update) {
     destroy() {
       request++;
       finishFade();
-      audio.ontimeupdate = audio.onerror = audio.onended = audio.onpause = audio.onplaying = null;
+      window.removeEventListener("pagehide", save);
+      document.removeEventListener("visibilitychange", background);
+      audio.onloadedmetadata = audio.onseeked = audio.ontimeupdate = audio.onerror = audio.onended = audio.onpause = audio.onplaying = null;
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
@@ -166,24 +219,33 @@ function createPlayer(audio, tracks, update) {
 export function usePlayer() {
   const catalog = usePortfolio("music");
   const tracks = catalog.data?.tracks;
-  const [state, update] = useState({ index: 0, status: "idle" });
+  const [saved] = useState(readPlayback);
+  const [state, update] = useState(null);
+  const unlocked = useRef(false);
+  const savedIndex = tracks?.findIndex(track => track.id === saved?.id) ?? -1;
+  const index = state?.index ?? Math.max(0, savedIndex);
+  const status = state?.status ?? (savedIndex >= 0 ? "paused" : "idle");
   const player = useRef(null);
   const [repeat, setRepeat] = useState(false);
   const getAudio = useCallback(() => player.current?.audio, []);
   const getAnalyser = useCallback(() => player.current?.getAnalyser(), []);
   const volume = usePreferences((state) => state.volume);
 
-  useEffect(() => {
+  const timeline = useCallback(() => player.current?.timeline(), []);
+  const seek = useCallback(value => player.current?.seek(value), []);
+
+  useLayoutEffect(() => {
     if (!tracks?.length) return;
     const audio = new Audio();
     audio.volume = usePreferences.getState().volume / 100;
-    const controller = createPlayer(audio, tracks, update);
+    const controller = createPlayer(audio, tracks, update, saved);
     player.current = controller;
+    if (unlocked.current) queueMicrotask(() => { if (player.current === controller) controller.unlock(); });
     return () => {
       controller.destroy();
       player.current = null;
     };
-  }, [tracks]);
+  }, [tracks, saved]);
 
   useEffect(() => {
     const audio = player.current?.audio;
@@ -203,9 +265,14 @@ export function usePlayer() {
 
   return {
     ...catalog,
-    ...state,
-    tracks,
-    track: tracks?.[state.index],
+    index, status, tracks,
+    track: tracks?.[index],
+    timeline, seek,
+    resumeOnUnlock: !state && savedIndex >= 0 && saved?.playing,
+    unlock() {
+      unlocked.current = true;
+      player.current?.unlock();
+    },
     getAudio,
     getAnalyser,
     repeat,
@@ -214,12 +281,12 @@ export function usePlayer() {
       setRepeat(!repeat);
     },
     restart() {
-      player.current.audio.currentTime = 0;
+      seek(0);
     },
     select: (next) => player.current?.play(next),
     skip: (step) => {
       if (tracks.length === 1) player.current.audio.currentTime = 0;
-      player.current?.play((state.index + step + tracks.length) % tracks.length);
+      player.current?.play((index + step + tracks.length) % tracks.length);
     },
     toggle: () => player.current?.toggle(),
   };

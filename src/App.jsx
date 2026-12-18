@@ -67,14 +67,14 @@ function DesktopWindow({ name }) {
 
 export default function App() {
   const [quiet,tidy] = useState(false);
-  const {panel, setPanel, exiting, finish} = usePanels();
+  const {initial, panel, setPanel, exiting, finish} = usePanels();
   const { wallpaper, dark } = usePreferences();
   const active = useWindowStore(frontWindow);
   const toggle = name => setPanel(current => current === name ? null : name);
 
   useEffect(() => {
     function keyboard(event) {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || panel === "lock") return;
       const key = event.key.toLowerCase();
       const store = useWindowStore.getState();
       if (!panel && event.altKey && event.code==="KeyP"){ event.preventDefault(); tidy(on=>!on); }
@@ -106,14 +106,14 @@ export default function App() {
   return (
     <main data-quiet={quiet} data-wallpaper={wallpaper} data-dark={dark}
       onContextMenu={event => {
-        if (window.innerWidth < 640) return;
+        if (window.innerWidth < 640 || panel === "lock") return;
         if (event.target.closest(".app-window,button,a,input,.panel")) return;
         event.preventDefault();
         setPanel({ x: event.clientX, y: event.clientY });
       }}>
       <Wallpaper name={wallpaper} />
       <Welcome />
-      <Desktop exiting={exiting} finish={finish} panel={panel} setPanel={setPanel} toggle={toggle} />
+      <Desktop initial={initial} exiting={exiting} finish={finish} panel={panel} setPanel={setPanel} toggle={toggle} />
       <div className="workspace">
         {Object.keys(apps).map(name => <DesktopWindow key={name} name={name} />)}
       </div>

@@ -37,7 +37,7 @@ function motion(panel, phone) {
   }
 }
 
-export default function PanelDialog({ panel, exiting, finish, dismiss, children }) {
+export default function PanelDialog({ initial, panel, exiting, finish, dismiss, children }) {
   const popup = useRef(null);
   const interrupted = useRef(null);
 
@@ -61,6 +61,7 @@ export default function PanelDialog({ panel, exiting, finish, dismiss, children 
 
   useLayoutEffect(() => {
     const surface = popup.current.firstElementChild;
+    if (initial) return;
     if (!surface?.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       if (exiting) finish(panel);
       return;
@@ -105,12 +106,13 @@ export default function PanelDialog({ panel, exiting, finish, dismiss, children 
       animation.onfinish = null;
       animation.cancel();
     };
-  }, [panel, exiting, finish]);
+  }, [initial, panel, exiting, finish]);
 
   return (
     <dialog
       ref={popup}
       className="popover"
+      data-initial={initial}
       data-panel={typeof panel === "string" ? panel : "menu"}
       data-exiting={exiting}
       aria-label={titles[panel] || "Desktop menu"}

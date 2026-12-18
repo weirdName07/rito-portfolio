@@ -100,7 +100,7 @@ function PhoneLock({ music, dismiss }) {
         </button>
       </div>
       <button className="unlock" aria-label="Unlock" onClick={dismiss}>
-        Swipe up to open
+        {music.resumeOnUnlock ? "Swipe up to resume music" : "Swipe up to open"}
       </button>
     </div>
   );
@@ -116,6 +116,7 @@ export default function LockScreen({ music, dismiss }) {
       <button onClick={dismiss}>
         Enter as guest <ChevronRight size={18} />
       </button>
+      {music.resumeOnUnlock && <small>Music will resume when you enter</small>}
       {music.track && <Player music={music} />}
     </div>
   );

@@ -265,3 +265,6 @@
     margin-top: 6px;
   }
 }
+
+.popover[data-initial=true] .lock-screen > button:focus:not(:focus-visible) {outline:none}
+.lock-screen > .music-card {width:min(360px,95vw)}

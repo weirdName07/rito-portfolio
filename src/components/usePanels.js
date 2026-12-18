@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
 
-const idle = { shown: null, requested: null };
+const startup = { shown: "lock", requested: "lock", initial: true };
 
 // A switch can be interrupted. Only the latest destination should open when the exit ends.
 export default function usePanels() {
-  const [{ shown, requested }, update] = useState(idle);
+  const [{ shown, requested, initial }, update] = useState(startup);
   const setPanel = useCallback((value) => {
     update((state) => {
       const next = typeof value === "function" ? value(state.requested) : value;
@@ -17,5 +17,5 @@ export default function usePanels() {
       state.shown === which ? { shown: state.requested, requested: state.requested } : state,
     );
   }, []);
-  return { panel: shown, setPanel, exiting: shown !== requested, finish };
+  return { initial, panel: shown, setPanel, exiting: shown !== requested, finish };
 }

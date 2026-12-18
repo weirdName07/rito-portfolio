@@ -47,60 +47,6 @@
   background: #13775d;
   color: white;
 }
-.boot {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at bottom, #2e2750, #060814 75%);
-  color: white;
-  animation: boot 1.55s both;
-  pointer-events: none;
-}
-.boot > div {
-  font:
-    52px "Space Grotesk",
-    sans-serif;
-  letter-spacing: -3px;
-}
-.boot span {
-  color: #77dfbc;
-}
-.boot i {
-  display: block;
-  height: 3px;
-  border-radius: 2px;
-  background: white;
-  transform-origin: left;
-  animation: loadline 1.2s both;
-}
-.boot button {
-  position: absolute;
-  bottom: 9%;
-  pointer-events: auto;
-  color: #ddd;
-  font-size: 13px;
-  padding: 8px;
-}
-@keyframes boot {
-  0%,
-  67% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-@keyframes loadline {
-  from {
-    transform: scaleX(0.01);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
 .wallpaper .midnight,
 .swatches .midnight {
   background:
@@ -213,9 +159,7 @@
   color: var(--blue);
 }
 @media (max-width: 639px) {
-  .boot {
-    display: none;
-  }
+
   .dm-intro h3 {
     font-size: 22px;
   }

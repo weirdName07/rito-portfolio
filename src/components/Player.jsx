@@ -57,21 +57,19 @@ function Cover({ track }) {
     <span aria-hidden="true" className={"record " + track.id}><Music size={18} /></span>;
 }
 
-function Timeline({ getAudio, track }) {
+function Timeline({ getAudio, track, timeline, seek }) {
   const [{ position, duration }, setTime] = useState({ position: 0, duration: 0 });
   useEffect(() => {
     const audio = getAudio();
     if (!audio) return;
-    const tick = () => setTime({
-      position: audio.currentTime, duration: Number.isFinite(audio.duration) ? audio.duration : 0,
-    });
+    const tick = () => setTime(timeline());
     const controller = new AbortController();
     for (const event of ["durationchange", "timeupdate", "emptied"]) {
       audio.addEventListener(event, tick, { signal: controller.signal });
     }
     tick();
     return () => controller.abort();
-  }, [getAudio, track]);
+  }, [getAudio, track, timeline]);
 
   return (
     <div className="timeline">
@@ -81,7 +79,7 @@ function Timeline({ getAudio, track }) {
         onChange={event => {
           const next = event.currentTarget.valueAsNumber;
           setTime({ position: next, duration });
-          getAudio().currentTime = next;
+          seek(next);
         }} />
       <span>{duration ? formatTime(duration) : "–:––"}</span>
     </div>
@@ -114,7 +112,7 @@ export default function Player({ music, collapse, lockArt }) {
         <span className={playing ? "levels" : ""} aria-label={playing ? "Playing" : undefined}><Spectrum music={music} compact={!collapse} /></span>
       </div>
       {track.lyrics?.length>0 && <Cues getAudio={getAudio} lines={track.lyrics}/>}
-      <Timeline getAudio={getAudio} track={track.id} />
+      <Timeline getAudio={getAudio} track={track.id} timeline={music.timeline} seek={music.seek} />
       <div className="transport">
         <button className="aux" aria-label="Replay from start" onClick={music.restart}><RotateCcw /></button>
         <button aria-label={tracks.length === 1 ? "Restart track" : "Previous track"} onClick={() => skip(-1)}><Rewind /></button>

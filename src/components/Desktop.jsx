@@ -1,6 +1,6 @@
 import LockScreen from "./LockScreen";
 import PanelDialog from "./PanelDialog";
-import Activity, { Intro } from "./Activity";
+import Activity, { Achievements } from "./Activity";
 import Widgets from "./Widgets";
 import Mission from "./Mission";
 import { HomeIndicator, AppSwitcher } from "./Phone";
@@ -129,11 +129,14 @@ function Controls({ music, setPanel }) {
   );
 }
 
-function Desktop({ panel, setPanel, toggle, exiting, finish }) {
+function Desktop({ initial, panel, setPanel, toggle, exiting, finish }) {
   const { openWindow } = useWindowStore();
   const music = usePlayer();
   const widgets = usePreferences(state => state.widgets);
-  const dismiss = () => setPanel(null);
+  const dismiss = () => {
+    if (panel === "lock" && !exiting) music.unlock();
+    setPanel(null);
+  };
 
   function menuAction(id) {
     if (id === "mission" || id === "controls" || id === "lock") return setPanel(id);
@@ -143,7 +146,7 @@ function Desktop({ panel, setPanel, toggle, exiting, finish }) {
 
   return (
     <>
-      <Intro/>
+      <Achievements/>
       <Navbar toggle={toggle} music={music} />
       {widgets && <Widgets music={music} toggle={toggle} />}
       <div className="desktop-files">
@@ -156,7 +159,7 @@ function Desktop({ panel, setPanel, toggle, exiting, finish }) {
       </div>
       <PhoneHome toggle={toggle} />
       <HomeIndicator toggle={toggle} />
-      {panel && <PanelDialog key={typeof panel==="string"?panel:"menu"} panel={panel} exiting={exiting} finish={finish} dismiss={dismiss}>
+      {panel && <PanelDialog initial={initial} key={typeof panel==="string"?panel:"menu"} panel={panel} exiting={exiting} finish={finish} dismiss={dismiss}>
         {panel === "alerts" ? <Activity dismiss={dismiss} music={music}/> : panel === "mission" ? <Mission dismiss={dismiss} /> : panel === "music" ? <Player music={music} collapse={dismiss} /> : panel === "switcher" ? <AppSwitcher dismiss={dismiss} /> : ["lab", "tour"].includes(panel) ? <Explore panel={panel} setPanel={setPanel} /> :
           panel === "search" ? <Spotlight dismiss={dismiss} /> :
           panel === "controls" ? <Controls music={music} setPanel={setPanel} /> :
