@@ -43,6 +43,8 @@
 .brief .chips { margin-bottom:0; }
 @container (max-width:650px) {
   .studio { flex-direction:column; }
-  .studio-tabs { width:100%; display:grid; grid-template-columns:repeat(4,1fr); padding:6px; border:0; }
+  .studio-tabs { width:100%; display:grid; grid-template-columns:repeat(5,1fr); padding:6px; border:0; }
   .studio-tabs button { flex-direction:column; font-size:11px; padding:6px 1px; text-align:center; gap:3px; }
 }
+
+.csv-view input{max-width:100%;padding:10px 0}.csv-view input::file-selector-button{background:#1468cc;border:none;border-radius:9px;color:white;padding:8px 12px;margin-right:8px}.csv-bars{display:flex;align-items:flex-end;gap:3px;height:125px;margin:10px 0}.csv-bars button{flex:1;background:#5794ca;border-radius:4px}.csv-bars [aria-pressed=true]{background:#17b797}.csv-view .result-table{max-height:200px;overflow:auto}.csv-view select{max-width:48%}
