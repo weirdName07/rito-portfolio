@@ -1,5 +1,12 @@
 import { useLayoutEffect, useRef } from "react";
 
+// Focus can move to another app while a surface is still animating.
+// This layer is local to .workspace, below the Dock and menu bar.
+let topMotion = 1000000000;
+export function nextMotionLayer() {
+  return ++topMotion;
+}
+
 const mix = (a, b, progress) => a + (b - a) * progress;
 function ease(t) {
   const p = Math.min(1, Math.max(0, t));
@@ -13,6 +20,7 @@ function transform(x, y, width, height, source) {
 // The lower edge bends into the icon first. The upper edge then follows it down.
 // Keep both boundaries inside one transformed surface, including for off-centre windows.
 function genieFrames(source, icon) {
+  const motionLayer = nextMotionLayer();
   const x = icon.left + icon.width / 2 - source.left;
   const y = icon.top + icon.height / 2 - source.top;
   const tip = icon.width * .23;
@@ -49,7 +57,7 @@ function genieFrames(source, icon) {
     const edge1 = rows.map(row => point(row, 0, x - tip));
     const edge2 = rows.map(row => point(row, source.width, x + tip)).reverse();
     return {
-      visibility: "visible", transformOrigin: "0 0", opacity: 1 - ease((t - .8) / .2),
+      zIndex: motionLayer, visibility: "visible", transformOrigin: "0 0", opacity: 1 - ease((t - .8) / .2),
       transform: "matrix3d(" + matrix.join(",") + ")",
       clipPath: "polygon(" + [...edge1, ...edge2].join(",") + ")",
     };

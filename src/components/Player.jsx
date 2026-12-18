@@ -88,7 +88,7 @@ function Timeline({ getAudio, track }) {
   );
 }
 
-export default function Player({ music, collapse }) {
+export default function Player({ music, collapse, lockArt }) {
   const start = useRef(null);
   const { recent = [], crossfade = false, change } = usePreferences();
   const [history, showHistory] = useState(false);
@@ -107,7 +107,7 @@ export default function Player({ music, collapse }) {
         if (collapse && !expanded && !e.target.closest("input") && start.current - e.changedTouches[0].clientY > 55) collapse();
       }}>
       <div className="now-playing">
-        <button className="track-title" onClick={toggle} aria-label={label + " " + track.name}>
+        <button className="track-title" onClick={lockArt || toggle} aria-label={lockArt ? "Toggle album art" : label + " " + track.name}>
           <Cover track={track} />
           <span><strong>{track.name}</strong><small>{track.artist}</small></span>
         </button>
@@ -132,7 +132,7 @@ export default function Player({ music, collapse }) {
         </button>
         {collapse ? <button aria-label="Collapse player" onClick={collapse}><ChevronUp size={18} /> Collapse</button> : <small>Full track</small>}
       </div>
-      {expanded && <>
+      <div className="track-drawer" data-open={expanded} inert={!expanded}><div>
           <div className="list-options"><button aria-pressed={history} onClick={()=>showHistory(!history)}>Recently played</button>
           <button aria-pressed={crossfade} onClick={()=>change({crossfade:!crossfade})}>Crossfade · {crossfade?"3s":"Off"}</button></div>
           {history && (!recent.length ? <small>No listening history yet.</small> : <button onClick={()=>change({recent:[]})}>Clear history</button>)}
@@ -140,7 +140,7 @@ export default function Player({ music, collapse }) {
           onClick={() => select(tracks.indexOf(item))}>
           <Cover track={item} /><span>{item.name}<small>{item.artist}</small></span>
         </button>)}
-      </div></>}
+      </div></div></div>
     </div>
   );
 }

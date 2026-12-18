@@ -1,7 +1,8 @@
+import { Battery, ControlsGlyph, Wireless } from "./StatusIcons";
 import { StatusBar } from "./Phone";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import { PanelsTopLeft, CirclePlay, CirclePause, Search, SlidersHorizontal, Wifi, WifiOff, UserCircle } from "lucide-react";
+import { PanelsTopLeft, CirclePlay, CirclePause, Search, UserCircle } from "lucide-react";
 import { applications, navLinks } from "#constants";
 import useLocationStore from "#store/location";
 import useWindowStore from "#store/window";
@@ -13,7 +14,7 @@ export default function Navbar({ toggle, music }) {
   const [online, setOnline] = useState(navigator.onLine);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(dayjs()), 15000);
+    const id = setInterval(() => setNow(dayjs()), 1000);
     const update = () => setOnline(navigator.onLine);
     window.addEventListener("offline", update);
     window.addEventListener("online", update);
@@ -43,11 +44,11 @@ export default function Navbar({ toggle, music }) {
         aria-label={active ? "Pause music" : "Play music"} title={(active ? "Pause " : "Play ") + music.track.name}>
         {active ? <CirclePause size={17} /> : <CirclePlay size={17} />}
       </button>}
-      <span title={online ? "Online" : "Offline"}>{online ? <Wifi size={16} /> : <WifiOff size={16} />}</span>
-      <button aria-label="Spotlight" onClick={() => toggle("search")}><Search size={17} /></button>
+      <span className="mac-power" title={online ? "Online" : "Offline"}><Battery desktop/><Wireless online={online}/></span>
+      <button aria-label="Spotlight" onClick={() => toggle("search")}><Search size={17} strokeWidth={2.35} /></button>
       <button className="nav-link" aria-label="Profile" onClick={() => open("about")}><UserCircle size={17} /></button>
-      <button aria-label="Control Center" onClick={() => toggle("controls")}><SlidersHorizontal size={17} /></button>
-      <button aria-label="Notification Center" onClick={()=>toggle("alerts")}><time>{now.format("ddd MMM D  h:mm A")}</time></button>
+      <button aria-label="Control Center" onClick={() => toggle("controls")}><ControlsGlyph/></button>
+      <button aria-label="Notification Center" onClick={()=>toggle("alerts")}><time dateTime={now.format("HH:mm")}><i>{now.format("ddd D MMM")}</i><b>{now.format("h:mm A")}</b></time></button>
     </nav>
     </>
   );

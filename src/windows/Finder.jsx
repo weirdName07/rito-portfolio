@@ -25,6 +25,19 @@ function Folders({ locations, studies }) {
   const results = query.trim() ? [...projects, ...locations.about.children, ...locations.resume.children]
     .filter(item => item.name.replace("SENT1NEL", "SENT1NEL Sentinel").toLowerCase().includes(query.toLowerCase().trim())) : current.children;
 
+  function closePeek(launch) {
+    const node = dialog.current;
+    const finish = () => {
+      node.close();
+      if (launch) openItem(peek);
+    };
+    if (!node.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+    if (node.getAnimations().some(animation=>animation.id==="dismiss-preview")) return;
+    node.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.9)"}],{
+      id:"dismiss-preview",duration:190,easing:"ease-in"
+    }).onfinish=finish;
+  }
+
   function openItem(item) {
     setQuery("");
     if (item.kind === "folder") return setActiveKey(keyOf(item));
@@ -48,9 +61,9 @@ function Folders({ locations, studies }) {
 
   return (
     <div className="finder-body">
-      <dialog className="peek" ref={dialog} aria-label="Quick Look" onKeyDown={e=>{if(e.key==="Escape" || e.code==="Space"){e.preventDefault();e.stopPropagation();dialog.current.close();}}}>
+      <dialog className="peek" ref={dialog} aria-label="Quick Look" onCancel={event=>{event.preventDefault();closePeek(false);}} onKeyDown={e=>{if(e.key==="Escape" || e.code==="Space"){e.preventDefault();e.stopPropagation();closePeek(false);}}}>
         {peek && <><img src={peek.imageUrl || peek.icon} alt=""/><strong>{peek.name}</strong><p>{peek.kind==="folder"?studies[peek.id]?.goal:peek.description?.toString().slice(0,240) || peek.fileType}</p>
-          <button onClick={()=>{dialog.current.close();openItem(peek);}}>Open</button><button onClick={()=>dialog.current.close()}>Done</button></>}
+          <button onClick={()=>closePeek(true)}>Open</button><button onClick={()=>closePeek(false)}>Done</button></>}
       </dialog>
       <div className="sidebar">
         {list("Favourites", favorites)}

@@ -1,9 +1,11 @@
+import LockScreen from "./LockScreen";
+import PanelDialog from "./PanelDialog";
 import Activity, { Intro } from "./Activity";
 import Widgets from "./Widgets";
 import Mission from "./Mission";
 import { HomeIndicator, AppSwitcher } from "./Phone";
 import Explore from "./Explore";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { LayoutGrid, CircleUserRound, BookOpen, ChevronRight, ChartSpline, Lock, GalleryHorizontalEnd, Moon, Search, Sun } from "lucide-react";
 import dayjs from "dayjs";
 import { applications, dockApps } from "#constants";
@@ -127,20 +129,11 @@ function Controls({ music, setPanel }) {
   );
 }
 
-function Desktop({ panel, setPanel, toggle }) {
+function Desktop({ panel, setPanel, toggle, exiting, finish }) {
   const { openWindow } = useWindowStore();
   const music = usePlayer();
   const widgets = usePreferences(state => state.widgets);
-  const popup = useRef(null);
   const dismiss = () => setPanel(null);
-
-  useEffect(() => {
-    if (!panel) return;
-    const dialog = popup.current;
-    dialog.showModal();
-    dialog.querySelector(".spotlight input")?.focus();
-    return () => dialog.close();
-  }, [panel]);
 
   function menuAction(id) {
     if (id === "mission" || id === "controls" || id === "lock") return setPanel(id);
@@ -163,18 +156,11 @@ function Desktop({ panel, setPanel, toggle }) {
       </div>
       <PhoneHome toggle={toggle} />
       <HomeIndicator toggle={toggle} />
-      {panel && <dialog ref={popup} className="popover" aria-label={panel === "alerts" ? "Notification Center" : panel === "mission" ? "Mission Control" : panel === "music" ? "Now playing" : panel === "switcher" ? "Recent apps" : panel === "lab" ? "Data Lab" : panel === "tour" ? "Project tour" : panel === "controls" ? "Control Center" : panel === "search" ? "Spotlight" : "Desktop menu"} onCancel={dismiss}
-        onClick={event => { if (event.target === popup.current && panel !== "lock") dismiss(); }}>
+      {panel && <PanelDialog key={typeof panel==="string"?panel:"menu"} panel={panel} exiting={exiting} finish={finish} dismiss={dismiss}>
         {panel === "alerts" ? <Activity dismiss={dismiss} music={music}/> : panel === "mission" ? <Mission dismiss={dismiss} /> : panel === "music" ? <Player music={music} collapse={dismiss} /> : panel === "switcher" ? <AppSwitcher dismiss={dismiss} /> : ["lab", "tour"].includes(panel) ? <Explore panel={panel} setPanel={setPanel} /> :
           panel === "search" ? <Spotlight dismiss={dismiss} /> :
           panel === "controls" ? <Controls music={music} setPanel={setPanel} /> :
-          panel === "lock" ? (
-            <div className="lock-screen">
-              <img src="/images/rito02.jpg" alt="" /><h2>Rito’s Portfolio</h2>
-              <button onClick={dismiss}>Enter as guest <ChevronRight size={18} /></button>
-              {music.track && <Player music={music}/>}
-            </div>
-          ) : (
+          panel === "lock" ? <LockScreen music={music} dismiss={dismiss}/> : (
             <div className="panel desktop-menu" style={typeof panel === "object" ? {
               left: Math.max(6, Math.min(panel.x, innerWidth - 232)),
               top: Math.max(6, Math.min(panel.y, innerHeight - 255)),
@@ -184,7 +170,7 @@ function Desktop({ panel, setPanel, toggle }) {
                 <button key={id} onClick={() => menuAction(id)}>{text}</button>)}
             </div>
           )}
-      </dialog>}
+      </PanelDialog>}
     </>
   );
 }

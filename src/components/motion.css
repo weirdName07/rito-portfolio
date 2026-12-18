@@ -1,0 +1,62 @@
+.popover > .panel,
+.popover > .music-pill {
+  animation: none;
+}
+.popover > .control-center,
+.popover > .explore {
+  transform-origin: top right;
+}
+.popover > .desktop-menu {
+  transform-origin: top left;
+}
+.popover > .music-pill {
+  transform-origin: center 17px;
+}
+.popover[data-exiting="true"] > * {
+  pointer-events: none;
+}
+.popover[data-exiting="true"] .mission {
+  pointer-events: none;
+}
+main:has(.popover[data-exiting="true"] .mission) .app-window {
+  transform: none;
+}
+.app-window[data-closing="true"] {
+  visibility: visible;
+  pointer-events: none;
+}
+.track-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.32, 0, 0.21, 1),
+    opacity 0.22s,
+    visibility 0s 0.32s;
+}
+.track-drawer[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.track-drawer > div {
+  overflow: hidden;
+  min-height: 0;
+}
+@media (max-width: 639px) {
+  .popover > .control-center,
+  .popover > .explore {
+    transform-origin: 80% 0;
+  }
+  main .app-window[data-closing="true"] {
+    visibility: visible;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track-drawer {
+    transition: none;
+  }
+}

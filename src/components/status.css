@@ -1,0 +1,122 @@
+@font-face {
+  font-family: "Inter UI";
+  src: url("@fontsource-variable/inter/files/inter-latin-standard-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+main {
+  --system-face: -apple-system, BlinkMacSystemFont, "Inter UI", "Segoe UI", sans-serif;
+}
+main .menubar,
+main .status-bar,
+.phone-lock {
+  font-family: var(--system-face);
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+}
+main .menubar {
+  font-size: 13.5px;
+  font-weight: 470;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+main .menubar strong {
+  font-size: 14px;
+  font-weight: 675;
+}
+main .menubar > button:not(.nav-link),
+main .menubar > .mac-power {
+  padding-inline: 8px;
+}
+main .menubar .mac-power {
+  gap: 15px;
+}
+main .menubar time {
+  display: inline-flex;
+  gap: 9px;
+  margin: 0;
+  font-size: 13.5px;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+main .menubar time b {
+  font-weight: 530;
+}
+main .menubar time i {
+  font-style: normal;
+  font-weight: 490;
+}
+[data-dark="true"] .menubar {
+  --switch-hole: #252530;
+}
+@media (min-width: 981px) and (max-width: 1130px) {
+  main .menubar button.nav-link {
+    padding-inline: 6px;
+  }
+  main .menubar > button:not(.nav-link) {
+    padding-inline: 6px;
+  }
+  main .menubar strong {
+    margin-right: 5px;
+  }
+}
+@media (max-width: 840px) {
+  main .menubar time i {
+    display: none;
+  }
+  main .menubar > button:not(.nav-link) {
+    padding-inline: 6px;
+  }
+  main .menubar .mac-power {
+    gap: 10px;
+  }
+}
+@media (max-width: 639px) {
+  main .status-bar,
+  .lock-status {
+    padding-inline: clamp(12px, 5vw, 27px);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    letter-spacing: -0.025em;
+    font-size: 16px;
+    font-weight: 610;
+  }
+  main .status-bar time {
+    padding: 0;
+    justify-self: center;
+    margin-right: 13%;
+    font-size: clamp(15px, 4.2vw, 17px);
+    letter-spacing: -0.04em;
+    font-weight: 660;
+    font-variant-numeric: tabular-nums;
+  }
+  main .status-bar .indicators,
+  .lock-status .indicators {
+    gap: 5px;
+    min-width: 0;
+  }
+  .indicators svg {
+    flex-shrink: 0;
+  }
+  main .status-bar .island,
+  .lock-status .island {
+    height: 35px;
+    width: clamp(101px, 31vw, 132px);
+  }
+  .status-bar .island img {
+    object-fit: cover;
+  }
+}
+@media (max-width: 354px) {
+  main .status-bar,
+  .lock-status {
+    padding-inline: 10px;
+  }
+  main .status-bar .indicators,
+  .lock-status .indicators {
+    gap: 3px;
+  }
+  .indicators svg {
+    max-width: 22px;
+  }
+}
