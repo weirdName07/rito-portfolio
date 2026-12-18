@@ -13,7 +13,7 @@ export function createLimit(max, interval = 60000, capacity = 2048) {
   };
 }
 const limits = {
-  news: createLimit(30), ask: createLimit(12), audio: createLimit(180), preview: createLimit(30), terminal: createLimit(120), issue: createLimit(12),
+  ask: createLimit(12), audio: createLimit(180), preview: createLimit(30), terminal: createLimit(120), issue: createLimit(12),
 };
 export function allowed(request, view) {
   if (!Object.hasOwn(limits, view)) return true;

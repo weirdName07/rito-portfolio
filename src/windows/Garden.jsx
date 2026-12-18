@@ -39,9 +39,6 @@ export default function Garden({ profile }) {
               how much inventory the buyer has left. The same delay can mean very different things to two
               shops on the same street.
             </p>
-            <button className="inline-link" onClick={() => open("world")}>
-              Compare routes ↗
-            </button>
           </section>
         </>
       )}

@@ -68,7 +68,7 @@ function Channel({ channel, data, open }) {
       : channel === "reading-room"
         ? profile.books.map((book) => [book.title, book.note, () => open("journal", { tab: "books" })])
         : [
-            ["Geopolitics", profile.interests, () => open("world")],
+            ["Geopolitics", profile.interests, () => open("journal", { tab: "garden" })],
             ["Experiments", profile.now[0][1], () => open("journal", { tab: "now" })],
           ];
   return items.map(([title, body, action]) => (

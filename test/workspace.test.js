@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ask, context } from "../server/ask.js";
-import { headlines } from "../server/world.js";
+import api from "../api/portfolio.js";
 import { analyze, summary } from "../src/windows/csv.js";
 import { runCommand } from "../server/terminal.js";
 
@@ -45,12 +45,12 @@ test("Ask Rito sends facts, streams text only and never returns model reasoning"
   assert.equal(response.headers.get("x-project"), "4");
 });
 
-test("headlines keep dated UN links and identify the country named in a headline", () => {
-  const stories = headlines(
-    '<rss version="2.0"><channel><item><title>India update</title><link>https://news.un.org/feed/view/en/story/2026/12/1</link></item><item><title>Bad</title><link>https://example.com/</link></item></channel></rss>',
-  );
-  assert.equal(stories.length, 1);
-  assert.equal(stories[0].id, "356");
+test("the deferred app has no public data routes or terminal launcher", async () => {
+  for (const view of ["world", "news"]) {
+    const result = await api.fetch(new Request("https://example.com/api/portfolio?view=" + view));
+    assert.equal(result.status, 400);
+  }
+  assert.equal(runCommand("world", "/").action, undefined);
 });
 test("CSV handles quoted fields, missing values, outliers and bad row widths", () => {
   const data = analyze('label,value\n"a,b",1\na,2\na,2\na,3\nb,99\nb,');
@@ -64,7 +64,6 @@ test("new console shortcuts only launch internal windows", () => {
     ["arcade", "arcade"],
     ["sudo hire rito", "contact"],
     ["slack", "slack"],
-    ["world", "world"],
   ]) {
     assert.equal(runCommand(cmd, "/").action, id);
   }

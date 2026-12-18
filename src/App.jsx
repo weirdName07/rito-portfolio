@@ -9,7 +9,6 @@ import usePreferences from "./store/preferences";
 
 const apps = {
   arcade: lazy(() => import("#windows/Arcade")),
-  world: lazy(() => import("#windows/World")),
   slack: lazy(() => import("#windows/Slack")),
   studio: lazy(() => import("#windows/Studio")),
   journal: lazy(() => import("#windows/Journal")),

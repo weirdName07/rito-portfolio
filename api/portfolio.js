@@ -1,6 +1,4 @@
 import { canShare } from "../server/transcript.js";
-import { news } from "../server/world.js";
-import economies from "../server/economies.json" with { type:"json" };
 import { ask, chatProvider } from "../server/ask.js";
 import { allowed } from "../server/limits.js";
 import { studio } from "../server/studio.js";
@@ -30,8 +28,6 @@ export default {
       return new Response(null, { status: 204 });
     }
     if (request.method === "GET") {
-      if (view === "world") return json(economies);
-      if (view === "news") return json(await news());
       if (view === "preview") return json(await linkPreview(params.get("site")));
       if (view === "studio") return json({ ...studio, chatProvider: chatProvider(request), sharing: canShare() });
       if (view === "finder") return json({ locations, studies });

@@ -64,7 +64,7 @@ function Session({ initial }) {
       append(result);
       if (["sql", "dashboard", "tour"].includes(result.action)) openWindow("studio", { tab: result.action });
       if (["books", "now"].includes(result.action)) openWindow("journal", { tab: result.action });
-      if (["slack","arcade","world","contact"].includes(result.action)) openWindow(result.action);
+      if (["slack","arcade","contact"].includes(result.action)) openWindow(result.action);
       if (result.action === "resume") openWindow("resume");
     } catch {
       append({ error: controller.signal.aborted ? "^C" : "Couldn’t reach the portfolio. Press ↑ then Enter to retry." });

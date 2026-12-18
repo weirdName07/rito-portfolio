@@ -43,21 +43,28 @@ test("DM conversation, follow-up, search, saved messages and clearing", async ({
   await expect(page.locator(".study h3")).toHaveText("ATLAS");
 });
 
-test("globe changes economy, opens a pinned story and switches route", async ({ page }) => {
-  await page.route("**/api/portfolio?view=news", (route) =>
-    route.fulfill({
-      json: { stories: [{ id: "076", title: "Brazil update", link: "https://news.un.org/en/" }] },
-    }),
-  );
-  await btn(page, "World Intelligence").click();
-  const select = page.getByLabel("Economy", { exact: true });
-  await expect(select).toHaveValue("356");
-  await page.locator(".geo article button").click();
-  await expect(select).toHaveValue("076");
-  await page.getByLabel("Trade route", { exact: true }).selectOption("Trans-Pacific");
-  await expect(page.locator(".take")).toContainText("Pacific");
-  await select.selectOption("392");
-  await expect(page.locator(".geo aside")).toContainText("GDP");
+test("previous layouts keep their apps and notifications without World Intelligence", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem("rito-desktop-preferences", JSON.stringify({
+      version: 2,
+      state: { order: ["slack", "world", "photos", "about", "terminal", "note", "studio", "journal"],
+        visited: ["slack", "world", "terminal"], read: 2 },
+    }));
+    localStorage.setItem("macos-portfolio-window-store", JSON.stringify({
+      version: 7, state: { windows: { world: { isOpen: true, zIndex: 11 } }, nextZIndex: 12 },
+    }));
+  });
+  await page.reload();
+  await unlock(page);
+  await expect(btn(page, "World Intelligence")).toHaveCount(0);
+  await btn(page, "Notification Center").click();
+  await expect(page.locator(".activity")).toContainText("Conversation starter");
+  await expect(page.locator(".activity")).not.toContainText("Globe trotter");
+  await expect(page.locator(".activity button").filter({ hasText: "Unlocked in" })).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".phone-grid button").first()).toHaveAttribute("data-id", "slack");
+  await expect(page.locator(".phone-grid button")).toHaveCount(7);
 });
 
 test("CSV stays local and the SQL challenge checks an executed result", async ({ page }) => {

@@ -14,6 +14,8 @@ Each request includes at most seven alternating turns. The model receives a shor
 
 Set `RITO_BACKGROUND` in the ignored `.env.local` and Vercel Production. Use one JSON object with `birth` (YYYY-MM-DD), `place`, `class10` and `class12` (school and grades as text). Paste the JSON without surrounding shell quotes into Vercel. Restart Vite after edits. The server calculates ages using Bengaluru time and includes relevant details in model requests. Visitors can ask for these details. Keep private facts out of this variable and use fictional data in tests.
 
+The optional `RITO_PERSONALITY` server variable holds a JSON object. The `voice` field guides style. Each other key is a list of phrases separated by `|`, with a short first-person note as its value. Only matched topics and brief follow-ups get those notes. An optional nested `replies` object uses the same phrase keys for exact first-person replies. A single match answers directly without a model call. Use fictional examples in Git and only include material you are comfortable sharing with visitors and the chat provider.
+
 ### Optional email updates
 
 Use a dedicated Gmail account to send opt-in updates to the address in `server/profile.js`. Enable 2-Step Verification on that account and [generate a Google app password](https://myaccount.google.com/apppasswords). Keep the regular Google account password out of this project.
@@ -33,8 +35,6 @@ Test a casual question, a precise follow-up and a question whose answer is absen
 
 ## Sources and review notes
 
-- World Intelligence uses [World Bank indicators](https://data.worldbank.org/) and map outlines from [Natural Earth](https://www.naturalearthdata.com/) via world-atlas. Run `node scripts/economies.js` to refresh the snapshot. Each value has its own observation year. GDP is in current USD, inflation is annual CPI change and population is a count.
-- The server reads the [UN News RSS feed](https://news.un.org/feed/subscribe/en/news/all/rss.xml) with a 15-minute cache. Orange markers indicate country mentions in titles and use reference coordinates. They do not geolocate events. The three trade lines are illustrative. Review the editorial copy in World Intelligence and Garden before publication.
 - Data Studio accepts CSVs up to 1 MB, 50 columns and 10,000 rows. Files and the summary export stay in the browser. Test the SQL challenge against the simulated customers table.
 - Try Garden and Bookshelf from Now & Books. Reading notes, home-screen order, badges and recent tracks are browser-local. Recent tracks can be cleared from the track list. The crossfade is optional. Timed lyrics use an optional `lyrics` array of [seconds, text] pairs on each track. Only add licensed material.
 - In Finder, focus a file and press Space for Quick Look. Swipe horizontally on a trackpad in Gallery. Click the clock for Notification Center, use Alt+P for a quiet desktop, or try `arcade` and `sudo hire rito` in Terminal. On a phone, choose Edit and tap two app icons to swap them.

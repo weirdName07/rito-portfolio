@@ -6,7 +6,6 @@ import "./activity.css";
 
 const badges = {
   slack: "Conversation starter",
-  world: "Globe trotter",
   studio: "Number cruncher",
   journal: "Page turner",
   arcade: "Secret level",

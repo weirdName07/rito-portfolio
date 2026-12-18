@@ -58,9 +58,15 @@ const useWindowStore = create(persist(immer(set => ({
   }),
 })), {
   name: "macos-portfolio-window-store",
-  version: 7,
+  version: 8,
   migrate: (saved, version) => version >= 2
-    ? { ...saved, windows: { ...WINDOW_CONFIG, ...saved.windows } } : {},
+    ? {
+        ...saved,
+        windows: Object.fromEntries(Object.entries(WINDOW_CONFIG).map(([id, defaults]) =>
+          [id, saved.windows?.[id] ?? defaults]
+        )),
+      }
+    : {},
   partialize: ({ windows, nextZIndex }) => ({
     windows: Object.fromEntries(Object.entries(windows).map(([id, win]) => [
       id, win.closing || id === "txtfile" || id === "imgfile" ? WINDOW_CONFIG[id] : win,

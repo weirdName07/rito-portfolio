@@ -61,7 +61,7 @@ function Spotlight({ dismiss }) {
 function PhoneHome({ toggle }) {
   const { openWindow, windows } = useWindowStore();
   const today = dayjs();
-  const {order=["photos","about","terminal","note","studio","journal","slack","world"],change}=usePreferences();
+  const {order=["photos","about","terminal","note","studio","journal","slack"],change}=usePreferences();
   const [edit,editing]=useState(false);
   const [first,select]=useState(null);
   function launch(id) {
@@ -74,7 +74,7 @@ function PhoneHome({ toggle }) {
   const icon = id => (
     <button key={id} aria-label={applications[id][0]} onClick={() => launch(id)} data-id={id} data-selected={first===id}>
       <img src={"/images/" + applications[id][1]} alt="" />
-      <span>{({txtfile:"Text",imgfile:"Preview",photos:"Photos",about:"Rito",note:"Notes",journal:"Journal",world:"World"})[id] || applications[id][0]}</span>
+      <span>{({txtfile:"Text",imgfile:"Preview",photos:"Photos",about:"Rito",note:"Notes",journal:"Journal"})[id] || applications[id][0]}</span>
     </button>
   );
 
