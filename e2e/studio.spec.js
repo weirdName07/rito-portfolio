@@ -57,7 +57,12 @@ test("the journal, bookshelf, gallery and custom 404 are reachable", async ({ pa
   await expect(page.locator(".journal")).toContainText("Geopolitics");
   await button(page,"Bookshelf").click();
   await page.getByText("The Ultimate Goal",{exact:true}).click();
-  await expect(page.locator(".journal h4")).toContainText("Vikram Sood");
+  await expect(page.getByRole("heading", { name: "The Ultimate Goal · Vikram Sood", exact: true })).toBeVisible();
+  await page.getByLabel("Private book notes").fill("Review chapter one");
+  await page.getByText("A Little Life", { exact: true }).click();
+  await expect(page.getByLabel("Private book notes")).toHaveValue("");
+  await page.getByText("The Ultimate Goal", { exact: true }).click();
+  await expect(page.getByLabel("Private book notes")).toHaveValue("Review chapter one");
   await button(page,"Gallery").click();
   await button(page,"Wallpapers").click();
   await page.locator(".library button").last().click();

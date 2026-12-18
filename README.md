@@ -26,6 +26,8 @@ Tab completes names. Up and down recall previous commands. Ctrl+L clears the scr
 
 ## Exploring the portfolio
 
+See the [workspace guide](docs/workspace.md) for Ask Rito, World Intelligence, local data handling and the new controls.
+
 Open Data Studio from the Dock or type `dashboard`, `sql` or `tour` in Terminal. The dashboard and SQL playground share a [snapshot of ATLAS financials](https://github.com/weirdName07/ATLAS/blob/main/seed.json) in [server/atlas.json](server/atlas.json). Amounts are in millions of US dollars. The 300 customer records for the churn example are synthetic. SQLite runs in a browser worker and limits results to 100 rows. Queries stay in the browser.
 
 Use `now` and `books` to open the journal. Update the reading notes, profile, LinkedIn snapshot and timeline in [server/profile.js](server/profile.js). The preview uses a local photo and links out to the original profile.

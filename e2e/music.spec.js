@@ -161,3 +161,17 @@ test("mobile island expands without playback and shares transport, repeat and se
   await expect(button(page,"Repeat track")).toHaveAttribute("aria-pressed","true");
   await button(page,"Pause").click();
 });
+
+test("lock screen shares the player and recently played tracks stay on this device", async ({ page }) => {
+  await button(page, "Control Center").click();
+  await button(page, "Lock screen").click();
+  await button(page, "Play").click();
+  await button(page, "Pause").click();
+  await button(page, "Track list").click();
+  await button(page, "Recently played").click();
+  await expect(page.locator(".playlist button")).toHaveCount(1);
+  await button(page, "Clear history").click();
+  await expect(page.locator(".playlist button")).toHaveCount(0);
+  await button(page, "Enter as guest").click();
+  await expect(page.locator(".lock-screen")).toHaveCount(0);
+});
