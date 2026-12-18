@@ -68,10 +68,29 @@
 }
 
 #welcome {
-  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
-  user-select: none; color: #fff; text-shadow: 0 2px 24px #22164344;
+  position: absolute; inset: 0; display: grid; place-items: center;
+  user-select: none; color: #fff; text-shadow: 0 2px 20px #16113550;
 }
-#welcome h1 span { font-size: clamp(64px, 10vw, 140px); }
+main[data-wallpaper="sunrise"] #welcome {
+  background: radial-gradient(ellipse 49% 33% at 53% 50%, #2b1d484f, transparent);
+  text-shadow: 0 1px 10px #23143755, 0 2px 26px #251e5166;
+}
+#welcome canvas {
+  position: absolute; width: min(87vw, 1080px); height: min(55vh, 41vw, 520px);
+  pointer-events: none; filter: drop-shadow(0 1px 2px #2423423d);
+}
+#welcome h1 {
+  position: relative; font: 400 min(5.1vw, 9vh, 66px)/1.12 "Space Grotesk", sans-serif;
+  text-align: center; letter-spacing: -.055em;
+}
+#welcome h1 span {
+  display: flex; align-items: center; justify-content: center; gap: 1.4em;
+  margin-bottom: 1.1em; text-transform: uppercase; font-size: clamp(10px, 1.05vw, 15px);
+  line-height: 1.2; letter-spacing: .32em;
+}
+#welcome span::before, #welcome span::after {
+  content: ""; width: 3em; height: 1px; background: currentColor; opacity: .6;
+}
 .workspace {
   position: absolute; inset: calc(var(--top) + 6px) 6px var(--bottom);
   pointer-events: none; z-index: 5;
