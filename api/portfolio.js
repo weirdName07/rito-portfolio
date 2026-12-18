@@ -1,3 +1,5 @@
+import { allowed } from "../server/limits.js";
+import { studio } from "../server/studio.js";
 import { musicKey, playerCookie, streamTrack } from "../server/stream.js";
 import { linkPreview } from "../server/link-preview.js";
 import { playlist } from "../server/music.js";
@@ -12,10 +14,20 @@ const json = (data, status = 200, headers = {}) =>
 
 export default {
   async fetch(request) {
+    const params = new URL(request.url).searchParams;
+    const view = request.method === "POST" && params.get("view") !== "issue" ? "terminal" : params.get("view");
+    if (!allowed(request, view)) return json({ error: "Try again in a minute." }, 429, { "Retry-After": "60" });
+    if (request.method === "POST" && view === "issue") {
+      const kind = params.get("kind");
+      if (request.headers.get("sec-fetch-site") !== "same-origin" || !["script", "promise"].includes(kind)) {
+        return json({ error: "Invalid report" }, 400);
+      }
+      console.error("Portfolio client error", kind);
+      return new Response(null, { status: 204 });
+    }
     if (request.method === "GET") {
-      const params = new URL(request.url).searchParams;
-      const view = params.get("view");
       if (view === "preview") return json(await linkPreview(params.get("site")));
+      if (view === "studio") return json(studio);
       if (view === "finder") return json({ locations, studies });
       if (view === "contact") return json({ profile, socials });
       if (view === "about") return json({ profile, featured });
@@ -28,7 +40,7 @@ export default {
         });
       }
       if (view === "safari") return json({ article, featured, socials, profile });
-      if (view === "gallery") return json({ photos: [
+      if (view === "gallery") return json({ scenes: ["sunrise", "coast", "dusk", "forest"].map(name => ({ name, url: "/scenes/" + name + ".webp" })), photos: [
         ...locations.about.children.filter(item => item.imageUrl).map(item => ({ url: item.imageUrl, name: item.name })),
         ...gallery.map(photo => ({ url: photo.img, name: "Gallery photo " + photo.id })),
       ] });

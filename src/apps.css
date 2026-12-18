@@ -147,3 +147,35 @@
 
 .linkedin-brand { position: absolute; right: 22px; top: 18px; font-weight: 650; color: white; letter-spacing: -.04em; font-size: 19px; }
 .linkedin-preview { position: relative; }
+
+.contact-card { padding:0 22px 18px; }
+.cover-scene { position:relative; background:linear-gradient(95deg,#12193344,transparent),url(/scenes/dusk.webp) center 52%/cover; height:121px; margin:0 -22px -53px; }
+.signature { width:110px; position:absolute; top:16px; right:6%; color:white; }
+.signature path { stroke-dasharray:1; animation: ink 1.45s ease-out; }
+@keyframes ink { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+.contact-card .portrait { position:relative; width:94px; height:94px; border:4px solid var(--paper); margin:0 auto 6px; }
+.contact-card .city,.contact-actions,.contact-actions > * { display:flex; gap:6px; justify-content:center; align-items:center; }
+.contact-card .city { font-size:12px; margin-top:4px; }
+.contact-card .contact-intro { color:var(--ink); margin:14px auto; max-width:405px; line-height:1.52; }
+.contact-actions { flex-wrap:wrap; }
+.contact-actions > * { color:var(--blue); background:var(--wash); padding:9px 12px; border-radius:25px; font-size:13px; font-weight:550; }
+.contact-actions a { background:#116acb; color:white; }
+.contact-card .contact-links { margin-top:16px; max-width:400px; }
+.contact-card .contact-links a,.contact-card .contact-links button { padding:12px; }
+.linkedin-preview h4 { font-weight:600; margin-bottom:6px; }
+@container (max-width:420px){.contact-actions > * { padding:9px 8px;font-size:12px; }.signature{ width:74px; }}
+
+.study h4 { margin-top:14px; font-weight:650; }
+.study summary { color:var(--blue); }
+.case-links { display:flex; gap:8px; margin-block:14px; flex-wrap:wrap; }
+.case-links button { padding:8px 12px; color:var(--blue); border-radius:10px; background:var(--wash); }
+.study [role=status] { overflow-wrap:anywhere; user-select:text; }
+
+.linkedin-preview { background:linear-gradient(115deg,#00335688,#356e870a),url(/scenes/coast.webp) center/cover; background-size:100% 104px; background-repeat:no-repeat; background-position:top; }
+.linkedin-preview p { margin:6px 0 12px; line-height:1.53; }
+.linkedin-preview img { margin-top:30px; }
+
+.albums { display:flex; gap:8px; justify-content:center; padding:10px; font-size:13px; }
+.albums button,.viewer small button { padding:6px 12px; border-radius:8px; }
+.albums [aria-pressed=true],.viewer small button { background:#1666cc; color:white; }
+.viewer small button { margin-left:12px; }

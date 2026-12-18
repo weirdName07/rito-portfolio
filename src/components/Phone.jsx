@@ -1,5 +1,6 @@
+import Spectrum from "./Spectrum";
 import { useRef } from "react";
-import { BatteryFull, Music, Wifi, WifiOff, X, Play, AudioLines } from "lucide-react";
+import { BatteryFull, Music, Wifi, WifiOff, X } from "lucide-react";
 import { applications } from "#constants";
 import useWindowStore, { frontWindow } from "#store/window";
 import "./phone.css";
@@ -7,14 +8,13 @@ import "./phone.css";
 export function StatusBar({ now, online, music, toggle }) {
   const active = useWindowStore(frontWindow);
   const start = useRef(null);
-  const playing = music.status === "playing";
   return (
     <div className="status-bar" data-in-app={!!active} onTouchStart={e => { start.current = e.touches[0].clientY; }}
       onTouchEnd={e => { if (e.changedTouches[0].clientY - start.current > 45) toggle("controls"); }}>
       <time>{now.format("h:mm")}</time>
-      {music.track ? <button className="music-toggle island" onClick={music.toggle} aria-label={playing ? "Pause music" : "Play music"}>
+      {music.track ? <button className="music-toggle island" onClick={() => toggle("music")} aria-label="Open music player" aria-haspopup="dialog">
         {music.track?.cover ? <img alt="" src={music.track.cover} /> : <Music size={16} />}
-        {playing ? <AudioLines size={19} /> : <Play size={14} fill="currentColor" />}
+        <Spectrum compact music={music} />
       </button> : <span className="island" aria-hidden="true" />}
       <button className="indicators" aria-label="Control Center" onClick={() => toggle("controls")}>
         {online ? <Wifi size={17} /> : <WifiOff size={17} />}<BatteryFull size={24} />

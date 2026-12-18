@@ -1,7 +1,7 @@
 export const sizes = {
   note: [392, 338], resume: [690, 810], finder: [810, 530], safari: [960, 670], terminal: [752, 445],
   txtfile: [570, 530], imgfile: [680, 530], photos: [840, 580],
-  contact: [470, 460], about: [730, 585],
+  studio: [890, 640], journal: [745, 608], contact: [540, 620], about: [730, 585],
 };
 
 export function fit(rect, area) {

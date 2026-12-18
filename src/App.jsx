@@ -1,3 +1,4 @@
+import Wallpaper from "./components/Wallpaper";
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { Welcome, Dock } from "#components";
 import useWindowStore, { frontWindow } from "#store/window";
@@ -5,6 +6,8 @@ import Desktop from "./components/Desktop";
 import usePreferences from "./store/preferences";
 
 const apps = {
+  studio: lazy(() => import("#windows/Studio")),
+  journal: lazy(() => import("#windows/Journal")),
   note: lazy(() => import("#windows/Note")),
   terminal: lazy(() => import("#windows/Terminal")),
   safari: lazy(() => import("#windows/Safari")),
@@ -56,18 +59,27 @@ function DesktopWindow({ name }) {
 export default function App() {
   const [panel, setPanel] = useState(null);
   const { wallpaper, dark } = usePreferences();
-  const [hour, setHour] = useState(() => new Date().getHours());
-  useEffect(() => {
-    const timer = setInterval(() => setHour(new Date().getHours()), 60000);
-    return () => clearInterval(timer);
-  }, []);
   const active = useWindowStore(frontWindow);
   const toggle = name => setPanel(current => current === name ? null : name);
 
   useEffect(() => {
     function keyboard(event) {
       if (event.defaultPrevented) return;
-      if (event.key === "Escape") {
+      const key = event.key.toLowerCase();
+      const store = useWindowStore.getState();
+      if (!panel && event.altKey && event.code === "Backquote") {
+        const ids = Object.keys(store.windows).filter(id => store.windows[id].isOpen)
+          .sort((a,b) => store.windows[a].zIndex - store.windows[b].zIndex);
+        if (ids.length) store.openWindow(ids[0]);
+        event.preventDefault();
+      } else if (!panel && (event.altKey || event.metaKey || event.ctrlKey) && ["m", "w"].includes(key) && active) {
+        event.preventDefault();
+        if (key === "w") store.closeWindow(active);
+        else store.minimizeWindow(active);
+      } else if (event.altKey && key === "a") {
+        event.preventDefault();
+        setPanel(current => current === "mission" ? null : "mission");
+      } else if (event.key === "Escape") {
         if (panel) setPanel(null);
         else if (active) useWindowStore.getState().closeWindow(active);
       } else if ((event.metaKey || event.ctrlKey) &&
@@ -81,13 +93,14 @@ export default function App() {
   }, [panel, active]);
 
   return (
-    <main data-night={hour < 6 || hour >= 18} data-wallpaper={wallpaper} data-dark={dark}
+    <main data-wallpaper={wallpaper} data-dark={dark}
       onContextMenu={event => {
         if (window.innerWidth < 640) return;
         if (event.target.closest(".app-window,button,a,input,.panel")) return;
         event.preventDefault();
         setPanel({ x: event.clientX, y: event.clientY });
       }}>
+      <Wallpaper name={wallpaper} />
       <Welcome />
       <Desktop panel={panel} setPanel={setPanel} toggle={toggle} />
       <div className="workspace">

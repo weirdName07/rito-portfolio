@@ -1,0 +1,33 @@
+.spectrum { display: inline-flex; gap: 2px; align-items: center; height: 27px; color: #ff88a7; }
+.spectrum i { display: block; height: 100%; width: 2px; border-radius: 3px; background: currentColor; transform: scaleY(.22); transition: transform 75ms linear; }
+.spectrum i:nth-child(3n) { transform: scaleY(.55); }
+.spectrum i:nth-child(4n) { transform: scaleY(.38); }
+.spectrum.mini { height: 19px; gap: 1.6px; }
+.island .spectrum { margin-left: auto; }
+.music-card .transport .aux { width: 38px; color: #ffffffad; }
+.music-card .transport .aux svg { fill: none; width: 18px; height: 18px; stroke-width: 2px; }
+.music-card .transport .aux[aria-pressed=true] { color: #ff98b1; background: #ffffff16; }
+.music-card .transport button[aria-busy] svg { width: 32px; height: 32px; }
+.music-card .track-title { font-size: 14px; }
+.music-card .spectrum { flex-shrink: 0; }
+.music-pill {
+  position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; translate: -50% 0;
+  width: min(95%, 395px); max-height: 94dvh; overflow: auto; margin: 0; padding: 21px 21px 14px;
+  background: #050506; border-radius: 40px; box-shadow: 0 14px 42px #0004;
+  transform-origin: center 17px; animation: expand-player .36s cubic-bezier(.23,1.25,.4,1);
+}
+.music-pill .now-playing img { width: 55px; height: 55px; border-radius: 11px; }
+.music-pill .track-title strong { font-size: 16px; letter-spacing: -.03em; }
+.music-pill .track-title small { font-size: 13px; }
+.music-pill button { min-height: 42px; }
+.music-pill .transport { margin: 0; }
+.music-pill .timeline input { height: 30px; }
+.music-pill .audio-tools { border-top: 1px solid #ffffff18; margin-top: 6px; }
+.music-pill .volume { margin: 0 3px 4px; }
+.music-pill .volume button { color: #ff9cb1; }
+@keyframes expand-player { from { opacity: .4; transform: scale(.35,.16); border-radius: 90px; } }
+@media(max-width:350px){.music-pill .spectrum { display:none; } .music-pill { padding-inline: 14px; }}
+
+.island:active { transform:scale(.96); }
+.island { transition:transform .18s; }
+.music-pill .transport button { touch-action:manipulation; }

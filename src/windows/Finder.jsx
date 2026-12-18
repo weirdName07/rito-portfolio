@@ -1,3 +1,5 @@
+import { projectPath } from "../project-routes";
+import { openStudio } from "../projects";
 import { useState } from "react";
 import { ChevronLeft, Search } from "lucide-react";
 import { WindowControls } from "#components";
@@ -13,6 +15,7 @@ function Folders({ locations, studies }) {
   const openWindow = useWindowStore(state => state.openWindow);
   const { activeKey, setActiveKey } = useLocationStore();
   const [query, setQuery] = useState("");
+  const [shared, setShared] = useState("");
   const favorites = Object.values(locations);
   const projects = locations.work.children;
   const current = [...favorites, ...projects].find(item => keyOf(item) === activeKey) || locations.work;
@@ -71,9 +74,21 @@ function Folders({ locations, studies }) {
           {study && !query && <article className="study">
             <small>{study.date}</small>
             <h3>{current.name}</h3>
-            <p>{study.goal}</p>
+            <h4>Business question</h4><p>{study.goal}</p><h4>Approach</h4>
             <ol aria-label="Analysis workflow">{study.flow.map(step => <li key={step}>{step}</li>)}</ol>
-            <p>{study.decision}</p>
+            <h4>Findings and decisions</h4><p>{study.decision}</p>
+            <details><summary>Read the full case study</summary>{study.description.map(line => <p key={line}>{line}</p>)}</details>
+            <div className="case-links">
+              <button onClick={async () => {
+                const link = new URL(projectPath(current.id), location.origin).href;
+                try { await navigator.clipboard.writeText(link); setShared("Link copied"); }
+                catch { setShared(link); }
+              }}>Copy project link</button>
+              <button onClick={() => openStudio(current.id === 4 ? "dashboard" : current.id === 1 ? "sql" : "skills")}>
+                {current.id === 4 ? "Explore the financials" : current.id === 1 ? "Try SQL" : "Explore skills"}
+              </button>
+            </div>
+            {shared && <p role="status">{shared}</p>}
             {study.demo && <a className="inline-link mr-4" href={study.demo} target="_blank" rel="noreferrer">Open {study.name} ↗</a>}
             {study.repo && <a className="inline-link" href={study.repo} target="_blank" rel="noreferrer">View source on GitHub ↗</a>}
           </article>}

@@ -78,7 +78,7 @@ const ABOUT_LOCATION = {
       fileType: "txt",
       subtitle: "Ritosuvra Ray · Data Analyst",
       image: profile.image,
-      description: [profile.bio, profile.story, ...profile.timeline.map(item => item.where + " · " + item.when + "\n" + item.detail)],
+      description: [profile.bio, profile.story, profile.interests, ...profile.timeline.map(item => item.where + " · " + item.when + "\n" + item.detail)],
     },
   ],
 };

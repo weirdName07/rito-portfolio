@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import usePreferences from "#store/preferences";
 import WindowWrapper from "#hoc/WindowWrapper";
 import { WindowControls } from "#components";
 import Loading from "#components/Loading";
@@ -7,8 +8,10 @@ import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
 
 function Photos() {
   const view = usePortfolio("gallery");
-  const photos = view.data?.photos;
+  const library = view.data?.photos;
+  const [album, changeAlbum] = useState("photos");
   const [index, setIndex] = useState(null);
+  const photos = album === "photos" ? library : view.data?.scenes;
   const touch = useRef(0);
   const shift = amount => setIndex(i => (i + amount + photos.length) % photos.length);
 
@@ -18,11 +21,13 @@ function Photos() {
         {index !== null && <button aria-label="All photos" onClick={() => setIndex(null)}><LayoutGrid size={18} /></button>}
       </div>
       {!photos ? <Loading {...view} /> : index === null ? (
+        <>
+        <div className="albums">{["photos","scenes"].map(id => <button key={id} aria-pressed={album === id} onClick={() => changeAlbum(id)}>{id === "photos" ? "Personal photos" : "Wallpapers"}</button>)}</div>
         <div className="scroll-pane library">
           {photos.map((photo, i) => <button key={photo.url} onClick={() => setIndex(i)}>
             <img src={photo.url} alt={photo.name} loading="lazy" />
           </button>)}
-        </div>
+        </div></>
       ) : (
         <div className="viewer" onTouchStart={event => { touch.current = event.touches[0].clientX; }}
           onTouchEnd={event => {
@@ -35,7 +40,7 @@ function Photos() {
           <button autoFocus aria-label="Previous photo" onClick={() => shift(-1)}><ChevronLeft /></button>
           <img src={photos[index].url} alt={photos[index].name} />
           <button aria-label="Next photo" onClick={() => shift(1)}><ChevronRight /></button>
-          <small>{index + 1} / {photos.length}</small>
+          <small>{index + 1} / {photos.length}{album === "scenes" && <button onClick={() => usePreferences.getState().change({ wallpaper: photos[index].name })}>Set wallpaper</button>}</small>
         </div>
       )}
     </>

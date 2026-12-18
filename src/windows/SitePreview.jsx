@@ -43,17 +43,19 @@ export default function SitePreview({ url, content }) {
         alt={atlas ? "ATLAS market dashboard" : profile.name + " on GitHub"} />
     </a>;
   } else if (social?.text === "LinkedIn") {
-    kind = "LinkedIn preview";
+    kind = "LinkedIn · Profile snapshot";
     body = <article className="linkedin-preview">
       <span className="linkedin-brand">LinkedIn</span>
-      <img src={profile.image} alt="" />
+      <img src={profile.linkedin.image} alt={profile.name} />
       <h3>{profile.name}</h3>
-      <strong>{profile.role}</strong><p>{profile.location}</p>
-      <p>{profile.bio}</p><p>{profile.story}</p>
+      <strong>{profile.linkedin.headline}</strong><p>{profile.location} · {profile.linkedin.connections}</p>
+      <a className="inline-link" href={social.link} target="_blank" rel="noopener noreferrer">linkedin.com/in/ritosuvra-ray ↗</a>
+      <hr /><h4>About</h4><p>{profile.linkedin.about}</p>
+      <hr /><h4>Featured activity · Seekho</h4><p>{profile.linkedin.activity}</p>
       <hr />
       <strong>{profile.timeline[0].title} · {profile.timeline[0].where}</strong>
       <p>{profile.timeline[0].when}</p>
-      <p>{profile.timeline[1].where}</p>
+      <hr /><h4>Education</h4><strong>{profile.timeline[1].where}</strong><p>{profile.timeline[1].title}</p><p>{profile.timeline[1].detail}</p>
       <a className="inline-link" href={social.link} target="_blank" rel="noopener noreferrer">View on LinkedIn ↗</a>
     </article>;
   } else if (matches(article.link) || matches(article.canonical)) {
