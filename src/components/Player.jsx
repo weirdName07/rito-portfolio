@@ -1,5 +1,7 @@
+import Spectrum from "./Spectrum";
+import "./island.css";
 import { useEffect, useRef, useState } from "react";
-import { Music, ListMusic, Pause, Play, Rewind, FastForward, Volume, Volume1, Volume2, VolumeX } from "lucide-react";
+import { Repeat1, RotateCcw, ChevronUp, Music, ListMusic, Pause, Play, Rewind, FastForward, Volume, Volume1, Volume2, VolumeX } from "lucide-react";
 import usePreferences from "#store/preferences";
 import Loading from "./Loading";
 
@@ -85,7 +87,8 @@ function Timeline({ getAudio }) {
   );
 }
 
-export default function Player({ music }) {
+export default function Player({ music, collapse }) {
+  const start = useRef(null);
   const [expanded, setExpanded] = useState(false);
   const { track, status, tracks, skip, toggle, index, select, getAudio } = music;
   if (tracks?.length === 0) return null;
@@ -95,21 +98,27 @@ export default function Player({ music }) {
   const label = loading ? "Loading…" : playing ? "Pause" : status === "paused" ? "Resume" : "Play";
 
   return (
-    <div className="music-card">
+    <div className={collapse ? "music-card music-pill" : "music-card"}
+      onTouchStart={e => { start.current = e.touches[0].clientY; }}
+      onTouchEnd={e => {
+        if (collapse && !expanded && !e.target.closest("input") && start.current - e.changedTouches[0].clientY > 55) collapse();
+      }}>
       <div className="now-playing">
         <button className="track-title" onClick={toggle} aria-label={label + " " + track.name}>
           <Cover track={track} />
           <span><strong>{track.name}</strong><small>{track.artist}</small></span>
         </button>
-        {playing && <span className="levels" aria-label="Playing"><i /><i /><i /><i /></span>}
+        <span className={playing ? "levels" : ""} aria-label={playing ? "Playing" : undefined}><Spectrum music={music} compact={!collapse} /></span>
       </div>
       <Timeline getAudio={getAudio} />
       <div className="transport">
+        <button className="aux" aria-label="Replay from start" onClick={music.restart}><RotateCcw /></button>
         <button aria-label={tracks.length === 1 ? "Restart track" : "Previous track"} onClick={() => skip(-1)}><Rewind /></button>
         <button onClick={toggle} aria-label={label} aria-busy={loading}>
           {playing || loading ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
         {tracks.length > 1 && <button aria-label="Next track" onClick={() => skip(1)}><FastForward /></button>}
+        <button className="aux" aria-pressed={music.repeat} aria-label="Repeat track" onClick={music.toggleRepeat}><Repeat1 /></button>
       </div>
       <VolumeSlider />
       {status === "error" && <p role="alert">Audio unavailable. Press Play to retry.</p>}
@@ -117,7 +126,7 @@ export default function Player({ music }) {
         <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-label="Track list">
           <ListMusic /> {expanded ? "Hide tracks" : "Tracks (" + tracks.length + ")"}
         </button>
-        <small>Full track</small>
+        {collapse ? <button aria-label="Collapse player" onClick={collapse}><ChevronUp size={18} /> Collapse</button> : <small>Full track</small>}
       </div>
       {expanded && <div className="playlist">
         {tracks.map((item, i) => <button key={item.id} aria-current={i === index ? "true" : undefined}

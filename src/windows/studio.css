@@ -1,0 +1,48 @@
+.studio { display:flex; flex:1; min-height:0; font-size:14px; }
+.studio-tabs { display:flex; flex-direction:column; gap:4px; flex:none; width:172px; padding:17px 9px; background:var(--bar); border-right:1px solid var(--line); }
+.studio-tabs button,.example,.studio-top,.chips,.chips button { display:flex; gap:8px; align-items:center; }
+.studio-tabs button { padding:10px; border-radius:9px; text-align:left; }
+.studio-tabs button:hover,.example:hover,.skill-map button:hover { background:var(--wash); }
+.studio-tabs [aria-pressed=true], .chips [aria-pressed=true],.chips .primary { background:#1268cf; color:white; }
+.studio-view { flex:1; min-width:0; padding:clamp(16px,4cqw,36px); }
+.studio-top { justify-content:space-between; flex-wrap:wrap; }
+.studio h3, .journal h3 { font: 400 clamp(24px,4cqw,34px)/1.15 "Space Grotesk",sans-serif; letter-spacing:-.055em; margin:5px 0 10px; }
+.studio h4 { margin-top:17px; font-size:16px; font-weight:650; }
+.studio p,.journal p { line-height:1.58; margin:5px 0; }
+.studio small,.journal small { color:var(--muted); font-size:12px; }
+.studio select,.chips button,.playground details { border-radius:10px; background:var(--bar); padding:8px 11px; border:1px solid var(--line); }
+.chips { flex-wrap:wrap; margin:14px 0; }
+.chips button { font-size:13px; font-weight:550; }
+.chips button:hover { box-shadow:0 0 0 1px var(--blue); }
+.metrics { display:grid; gap:8px; grid-template-columns:repeat(3,1fr); margin:12px 0; }
+.metrics button { text-align:left; border-radius:13px; padding:clamp(7px,1.7cqw,15px); background:var(--bar); font-size:clamp(11px,1.8cqw,13px); display:flex; flex-direction:column; justify-content:space-between; }
+.metrics strong { font: 500 clamp(17px,3cqw,26px) "Space Grotesk",sans-serif; letter-spacing:-.04em; }
+.metrics button[aria-pressed=true] { background:#153b50;color:#c6ffe9; }
+.bar-plot { border:1px solid var(--line); border-radius:14px; display:grid; grid-template-columns:repeat(5,1fr); height:194px; padding:12px 4px; background:repeating-linear-gradient(transparent 0 38px,var(--line) 39px 40px); }
+.bar-plot button { display:flex; flex-direction:column; align-items:center; justify-content:end; font-size:12px; gap:5px; }
+.bar-plot i { display:block; width:56%; border-radius:6px 6px 2px 2px; background:#5da7ab; transition:height .32s ease; }
+.bar-plot [aria-pressed=true] i,.bar-plot button:hover i { background:linear-gradient(#28c79b,#007e7d); }
+.bar-plot small { font-size:clamp(10px,1.5cqw,12px); color:inherit; }
+.playground textarea { display:block; background:#101b2b; color:#c3f6e9; width:100%; border-radius:12px; padding:14px; resize:vertical; min-height:142px; font:13px/1.55 "Roboto Mono",monospace; }
+.playground details { margin-top:16px; font-size:13px; }
+.result-table { overflow:auto; max-height:260px; border-radius:10px; border:1px solid var(--line); }
+.result-table table { width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+.result-table th,.result-table td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); }
+.result-table th { position:sticky; top:0; background:var(--bar); }
+.skill-map button { width:100%; display:grid; grid-template-columns: min(40%,150px) 1fr 24px; align-items:center; border-radius:8px; padding:9px; gap:10px; text-align:left; }
+.skill-map i { background:#82b2d5; height:10px; border-radius:10px; }
+.skill-map [aria-pressed=true] { color:var(--blue); background:var(--wash); }
+.skill-map [aria-pressed=true] i { background:var(--blue); }
+.example { width:100%; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); text-align:left; font-weight:600; }
+.example small { display:block; margin-top:2px; font-weight:400; font-size:13px; }
+.example svg { flex:none; }
+.brief { border-radius:16px; padding:20px; color:white; background:linear-gradient(115deg,#112338e6,#173e5375),url('/scenes/coast.webp') center/cover; }
+.brief small { color:#cfefe9; }
+.brief img { width:clamp(54px,12cqw,94px); border-radius:50%; aspect-ratio:1; object-fit:cover; float:right; margin-left:8px; }
+.brief .chips button { color:#172e45; background:white; }
+.brief .chips { margin-bottom:0; }
+@container (max-width:650px) {
+  .studio { flex-direction:column; }
+  .studio-tabs { width:100%; display:grid; grid-template-columns:repeat(4,1fr); padding:6px; border:0; }
+  .studio-tabs button { flex-direction:column; font-size:11px; padding:6px 1px; text-align:center; gap:3px; }
+}

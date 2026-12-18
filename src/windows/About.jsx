@@ -15,8 +15,9 @@ function About() {
         <img className="portrait" src={profile.image} alt={profile.name} />
         <small>{profile.role}</small>
         <h3>{profile.name}</h3>
-        <p>{profile.bio}</p><p>{profile.story}</p>
+        <p>{profile.bio}</p><p>{profile.story}</p><p>{profile.interests}</p>
         <div className="actions">
+          <button onClick={() => open("journal", { tab: "now" })}>Now & books</button>
           <button onClick={() => open("resume")}>View résumé</button>
           <button onClick={() => open("contact")}>Get in touch</button>
         </div>

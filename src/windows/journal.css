@@ -1,0 +1,13 @@
+.journal { padding:0 clamp(18px,6cqw,48px) 32px; font-size:15px; }
+.journal .chips { margin:20px 0 27px; }
+.journal h4 { font-size:18px; font-weight:600; }
+.journal section { border-top:1px solid var(--line); margin-top:20px; padding-top:15px; }
+.journal .inline-link { font-size:13px; }
+.shelf { padding:24px 0 32px; display:flex; justify-content:center; gap:8cqw; }
+.shelf button { width:min(34cqw,158px); aspect-ratio:.69; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:5% 2% 3%; color:#522934; background:linear-gradient(90deg,#aa8c76,#f8e7ca 4%,#d8bda0 6%,#f5e0be 8%,#f9e9d0); box-shadow:1px 2px #ad9d89,3px 4px #e7e3ce,4px 5px #ad9d89,5px 8px 15px #25150838; border-radius:4px; transition:transform .25s; }
+.shelf [aria-pressed=true] { transform:translateY(-7px) rotate(-4deg); outline:2px solid var(--blue); outline-offset:6px; }
+.shelf button+button { background:linear-gradient(90deg,#141821,#2c414d 6%,#080e17 8%,#172432); color:#ffc98e; }
+.shelf span { font:clamp(14px,4.4cqw,26px)/1.05 Georgia,serif; letter-spacing:-.04em; }
+.shelf i { width:45%; aspect-ratio:1; border-radius:50%; background:repeating-radial-gradient(ellipse at 25% 25%,currentColor 0 1px,transparent 2px 4px); }
+.shelf button+button i { border-radius:0; transform:rotate(45deg); }
+.shelf em { font:normal clamp(10px,2cqw,13px) Georgia,serif; }

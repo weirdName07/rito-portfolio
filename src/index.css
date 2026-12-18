@@ -37,13 +37,9 @@
     --top: 40px;
     --bottom: 94px;
     position: relative;
-    background: center / cover url("/images/wallpaper02.webp");
+    background: #1a263e;
     color: var(--ink);
   }
-  main[data-wallpaper="coast"] { background-image: url("/images/wallpaper01.webp"); }
-  main[data-wallpaper="dusk"] { background-image: linear-gradient(130deg,#07082e8c,#52196855),url("/images/wallpaper02.webp"); }
-  main[data-wallpaper="auto"] { background-image: url("/images/wallpaper01.webp"); }
-  main[data-wallpaper="auto"][data-night=true] { background-image: linear-gradient(#07123777,#16163f99),url("/images/wallpaper02.webp"); }
   main[data-dark=true] {
     --ink: #f5f5f7;
     --muted: #b5b6c3;

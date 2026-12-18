@@ -6,12 +6,30 @@ export const profile = {
   location: "Bengaluru, Karnataka, India",
   bio: "Hey, I’m Rito. I’m a little obsessed with how AI is changing what we can build. Give me a dashboard and I’ll probably spend the next hour asking why one number looks off.",
   story: "At Mu Sigma, I got to do that for a living. These days I’m just as likely to be digging into why customers leave as I am to be building a markets terminal. I also write about the stuff I can’t stop thinking about, like why your Swiggy order might be late even when the rider is on time.",
+  interests: "Outside work, I’m a bit of a geopolitics nut. I can lose an evening following a shipping route on a map and figuring out why a decision made thousands of kilometres away shows up in a price chart.",
+  linkedin: {
+    image: "/images/rito-linkedin.jpeg",
+    headline: "Mu Sigma Inc.",
+    about: "Obsessed with how AI is changing the way we build and create.",
+    connections: "500+ connections",
+    activity: "For my Airtribe product capstone, I explored why learners on Seekho didn’t come back after week one. I looked at the funnel, survey responses and habit formation, then proposed a personalised learning path and a next lesson queue.",
+  },
+  books: [
+    { title: "A Little Life", by: "Hanya Yanagihara", note: "Four friends in New York. I keep coming back to how much of a friend’s life you can miss, even when you’re there for years." },
+    { title: "The Ultimate Goal", by: "Vikram Sood", note: "I’m reading this with the news open. Who gets to frame a story first, and how does that shape what the rest of us believe?" },
+  ],
+  now: [
+    ["AI research assistants", "I’m exploring how to make ATLAS show the exact filing behind a financial answer. I want to know when a model has mixed up fiscal years or units.", 4],
+    ["Retrieval and evaluation", "I’m comparing semantic search with keyword search. The fun bit is writing questions where a model should say it doesn’t know, then measuring how often it actually does.", 5],
+    ["Geopolitics and maps", "I’m interested in what a change in shipping patterns can tell us about a trade route. I’m thinking through how to separate a real disruption from a gap in the feed.", 6],
+    ["Agents and SQL", "Can an agent explain its join, check the row count and catch a duplicated customer before it writes a confident summary? That’s the kind of AI workflow I want to build.", 1],
+  ],
   timeline: [
     { where: "Mu Sigma", when: "Jun 2025 – Jun 2026", title: "Trainee Decision Scientist",
       detail: "I built statistical models and A/B testing pipelines in Python that cut analysis turnaround by 40%. I designed a Power BI dashboard for weekly decisions across three teams and assessed data quality for a Fortune 500 client’s unified data model." },
     { where: "New Horizon College of Engineering", when: "Dec 2021 – Jun 2025",
       title: "BE in Computer Science and Engineering",
-      detail: "I studied computer science and engineering in Bengaluru." },
+      detail: "I graduated with First Class with Distinction and a grade of 8.5+. I founded HealthXcel Club and served as its treasurer. I was also treasurer of the Media Club, a member of the IEEE Computer Society and part of the core team for Sargam 2024, NHCE’s annual intercollegiate festival." },
   ],
 };
 

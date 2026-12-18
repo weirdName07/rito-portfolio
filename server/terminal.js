@@ -27,14 +27,14 @@ const paths = [...directories, ...files.keys()].filter(path => path !== "/").sor
 const help = [
   "Browse     ls [-la] [path]   cd [path]   pwd   cat <file> ...",
   "Portfolio  about   projects   skills   contact   resume",
-  "Session    whoami   date   echo   history   clear   exit   help",
+  "Explore    sql   dashboard   books   now   tour\nSession    whoami   date   echo   history   clear   exit   help",
   "Keys       Tab completes a name, ↑/↓ recall commands, Ctrl+L clears",
   "Try        cd projects   then   ls   then   cat cust<Tab>",
 ].join("\n");
 
 const commands = [
   "help", "ls", "cd", "pwd", "cat", "whoami", "date", "echo", "sudo",
-  "skills", "projects", "contact", "about", "resume", "history", "clear", "exit",
+  "sql", "dashboard", "books", "now", "tour", "skills", "projects", "contact", "about", "resume", "history", "clear", "exit",
 ];
 
 export function welcome() {
@@ -77,6 +77,11 @@ export function runCommand(line, cwd = "/") {
     case "help": return ok(help);
     case "pwd": return ok(cwd);
     case "whoami": return ok("guest");
+    case "sql": case "dashboard": case "books": case "now": case "tour":
+      return { ...ok("Opening " + cmd), action: cmd };
+    case "sudoji": return ok("Politeness score 100%. Permissions unchanged.");
+    case "correlation": return ok("I stopped wearing my lucky socks. Revenue fell. The dashboard has questions.");
+    case "matrix": return ok("You take the blue pill, you wake up in Excel. You take the red pill, it’s still Excel.");
     case "coffee": return ok("       (  )\n        )(\n      ┌────┐_\n      │    │ )\n      └────┘\n  One coffee for the curious analyst.");
     case "date": return ok(new Date().toUTCString());
     case "echo": return ok(args.join(" "));

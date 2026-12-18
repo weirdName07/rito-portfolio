@@ -1,7 +1,7 @@
 import { StatusBar } from "./Phone";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import { CirclePlay, CirclePause, Search, SlidersHorizontal, Wifi, WifiOff, UserCircle } from "lucide-react";
+import { PanelsTopLeft, CirclePlay, CirclePause, Search, SlidersHorizontal, Wifi, WifiOff, UserCircle } from "lucide-react";
 import { applications, navLinks } from "#constants";
 import useLocationStore from "#store/location";
 import useWindowStore from "#store/window";
@@ -36,7 +36,9 @@ export default function Navbar({ toggle, music }) {
         }}>
         {id === "finder" ? "Projects" : applications[id][0]}
       </button>)}
+      <button onClick={() => open("studio", { tab: "tour" })}>Recruiter mode</button>
       <span className="grow" />
+      <button className="overview-btn" aria-label="Mission Control" title="Mission Control · Alt + A" onClick={() => toggle("mission")}><PanelsTopLeft size={17}/></button>
       {music.track && <button className="music-toggle" onClick={music.toggle}
         aria-label={active ? "Pause music" : "Play music"} title={(active ? "Pause " : "Play ") + music.track.name}>
         {active ? <CirclePause size={17} /> : <CirclePlay size={17} />}

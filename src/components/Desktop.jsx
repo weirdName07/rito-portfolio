@@ -1,7 +1,9 @@
+import Widgets from "./Widgets";
+import Mission from "./Mission";
 import { HomeIndicator, AppSwitcher } from "./Phone";
 import Explore from "./Explore";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, ChartSpline, Lock, GalleryHorizontalEnd, Moon, Search, Sun } from "lucide-react";
+import { LayoutGrid, CircleUserRound, BookOpen, ChevronRight, ChartSpline, Lock, GalleryHorizontalEnd, Moon, Search, Sun } from "lucide-react";
 import dayjs from "dayjs";
 import { applications, dockApps } from "#constants";
 import useWindowStore from "#store/window";
@@ -17,7 +19,7 @@ function Spotlight({ dismiss }) {
   const [term, setTerm] = useState("");
   const [index, setIndex] = useState(0);
   const results = [
-    ...[...dockApps, "about", "note"].map(id => ({ id, name: applications[id][0], icon: "/images/" + applications[id][1] })),
+    ...[...dockApps, "about", "note", "journal"].map(id => ({ id, name: applications[id][0], icon: "/images/" + applications[id][1] })),
     ...(data?.locations.work.children || []).map(item => ({ ...item, id: "finder", key: "project-" + item.id })),
   ].filter(item => (item.name.replace("SENT1NEL", "SENT1NEL Sentinel") + " " + item.id + (item.id === "finder" ? " projects" : "")).toLowerCase().includes(term.toLowerCase().trim()));
 
@@ -60,7 +62,7 @@ function PhoneHome({ toggle }) {
   const icon = id => (
     <button key={id} aria-label={applications[id][0]} onClick={() => openWindow(id)} data-id={id}>
       <img src={"/images/" + applications[id][1]} alt="" />
-      <span>{({txtfile:"Text",imgfile:"Preview",photos:"Photos",about:"Rito",note:"Notes"})[id] || applications[id][0]}</span>
+      <span>{({txtfile:"Text",imgfile:"Preview",photos:"Photos",about:"Rito",note:"Notes",journal:"Journal"})[id] || applications[id][0]}</span>
     </button>
   );
 
@@ -73,7 +75,7 @@ function PhoneHome({ toggle }) {
           <strong>Projects</strong><ChevronRight size={17} /></button>
       </div>
       <div className="phone-grid">
-        {["photos", "about", "terminal", "note", ...recent].map(icon)}
+        {["photos", "about", "terminal", "note", "studio", "journal", ...recent].map(icon)}
       </div>
       <div className="phone-tools">
         {Object.values(windows).some(win => win.isOpen) && <button className="phone-search" onClick={() => toggle("switcher")}>Recent apps</button>}
@@ -85,7 +87,7 @@ function PhoneHome({ toggle }) {
 }
 
 function Controls({ music, setPanel }) {
-  const { wallpaper, dark, change } = usePreferences();
+  const { wallpaper, dark, change, widgets } = usePreferences();
   return (
     <div className="panel control-center">
       <h2>Control Center</h2>
@@ -95,10 +97,13 @@ function Controls({ music, setPanel }) {
         <button onClick={() => setPanel("lab")}><ChartSpline />Data Lab</button>
         <button onClick={() => setPanel("tour")}><GalleryHorizontalEnd />Project tour</button>
         <button onClick={() => setPanel("lock")}><Lock />Lock screen</button>
+        <button className="brief-toggle" onClick={() => { useWindowStore.getState().openWindow("studio", { tab: "tour" }); setPanel(null); }}><CircleUserRound /> Recruiter mode</button>
+        <button aria-pressed={widgets} className="widget-toggle" onClick={() => change({ widgets: !widgets })}><LayoutGrid /> Widgets</button>
+        <button onClick={() => { useWindowStore.getState().openWindow("journal", { tab: "books" }); setPanel(null); }}><BookOpen /> Bookshelf</button>
       </div>
       <h3>Wallpaper</h3>
       <div className="swatches">
-        {["sunrise", "coast", "dusk", "auto"].map(name => (
+        {["sunrise", "coast", "dusk", "forest", "auto"].map(name => (
           <button key={name} aria-pressed={wallpaper === name} onClick={() => change({ wallpaper: name })}>
             <span className={name} />{name[0].toUpperCase() + name.slice(1)}
           </button>
@@ -112,6 +117,7 @@ function Controls({ music, setPanel }) {
 function Desktop({ panel, setPanel, toggle }) {
   const { openWindow } = useWindowStore();
   const music = usePlayer();
+  const widgets = usePreferences(state => state.widgets);
   const popup = useRef(null);
   const dismiss = () => setPanel(null);
 
@@ -124,7 +130,7 @@ function Desktop({ panel, setPanel, toggle }) {
   }, [panel]);
 
   function menuAction(id) {
-    if (id === "controls" || id === "lock") return setPanel(id);
+    if (id === "mission" || id === "controls" || id === "lock") return setPanel(id);
     openWindow(id);
     dismiss();
   }
@@ -132,18 +138,20 @@ function Desktop({ panel, setPanel, toggle }) {
   return (
     <>
       <Navbar toggle={toggle} music={music} />
+      {widgets && <Widgets music={music} toggle={toggle} />}
       <div className="desktop-files">
         <button onClick={() => { useLocationStore.getState().setActiveKey("work"); openWindow("finder"); }}>
           <img src="/images/folder.png" alt="" />Projects
         </button>
         <button onClick={() => openWindow("resume")}><img src="/images/pdf.png" alt="" />Resume.pdf</button>
         <button onClick={() => openWindow("about")}><img src="/images/txt.png" alt="" />About me</button>
+        <button onClick={() => openWindow("journal", { tab: "now" })}><img src="/images/books.svg" alt="" />Now & Books</button>
       </div>
       <PhoneHome toggle={toggle} />
       <HomeIndicator toggle={toggle} />
-      {panel && <dialog ref={popup} className="popover" aria-label={panel === "switcher" ? "Recent apps" : panel === "lab" ? "Data Lab" : panel === "tour" ? "Project tour" : panel === "controls" ? "Control Center" : panel === "search" ? "Spotlight" : "Desktop menu"} onCancel={dismiss}
+      {panel && <dialog ref={popup} className="popover" aria-label={panel === "mission" ? "Mission Control" : panel === "music" ? "Now playing" : panel === "switcher" ? "Recent apps" : panel === "lab" ? "Data Lab" : panel === "tour" ? "Project tour" : panel === "controls" ? "Control Center" : panel === "search" ? "Spotlight" : "Desktop menu"} onCancel={dismiss}
         onClick={event => { if (event.target === popup.current && panel !== "lock") dismiss(); }}>
-        {panel === "switcher" ? <AppSwitcher dismiss={dismiss} /> : ["lab", "tour"].includes(panel) ? <Explore panel={panel} setPanel={setPanel} /> :
+        {panel === "mission" ? <Mission dismiss={dismiss} /> : panel === "music" ? <Player music={music} collapse={dismiss} /> : panel === "switcher" ? <AppSwitcher dismiss={dismiss} /> : ["lab", "tour"].includes(panel) ? <Explore panel={panel} setPanel={setPanel} /> :
           panel === "search" ? <Spotlight dismiss={dismiss} /> :
           panel === "controls" ? <Controls music={music} setPanel={setPanel} /> :
           panel === "lock" ? (
@@ -157,7 +165,7 @@ function Desktop({ panel, setPanel, toggle }) {
               top: Math.max(6, Math.min(panel.y, innerHeight - 255)),
             } : {}}>
               {[["about", "About Rito"], ["finder", "Open Finder"], ["controls", "Change wallpaper…"],
-                ["note", "Sticky note"], ["lock", "Lock screen"]].map(([id, text]) =>
+                ["mission", "Mission Control"], ["note", "Sticky note"], ["lock", "Lock screen"]].map(([id, text]) =>
                 <button key={id} onClick={() => menuAction(id)}>{text}</button>)}
             </div>
           )}

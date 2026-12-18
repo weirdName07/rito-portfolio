@@ -134,3 +134,30 @@ test("an empty playlist does not offer unavailable playback", async ({ page }) =
   await expect(page.locator(".control-center .loading")).toHaveCount(0);
   await expect(page.locator(".music-toggle,.music-card")).toHaveCount(0);
 });
+
+test("mobile island expands without playback and shares transport, repeat and seek", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await button(page, "Open music player").click();
+  const pill = page.locator(".music-pill");
+  await expect(pill).toBeVisible();
+  await expect(pill.locator(".spectrum i")).toHaveCount(23);
+  await button(page, "Play").click();
+  await button(page, "Next track").click();
+  await expect(pill).toContainText("Hours In Silence");
+  await button(page, "Previous track").click();
+  await expect(pill).toContainText("WNBA");
+  await button(page, "Repeat track").click();
+  await expect(button(page, "Repeat track")).toHaveAttribute("aria-pressed","true");
+  const seek = page.getByLabel("Playback position");
+  await expect(seek).toBeEnabled();
+  await seek.click();
+  await expect.poll(async () => Number(await seek.inputValue())).toBeGreaterThan(2);
+  await button(page, "Replay from start").click();
+  await expect.poll(async () => Number(await seek.inputValue())).toBeLessThan(2);
+  await button(page, "Collapse player").click();
+  await expect(pill).toHaveCount(0);
+  await expect(page.locator(".island .spectrum i")).toHaveCount(8);
+  await button(page, "Control Center").click();
+  await expect(button(page,"Repeat track")).toHaveAttribute("aria-pressed","true");
+  await button(page,"Pause").click();
+});
