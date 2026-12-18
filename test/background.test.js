@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { background } from "../server/background.js";
+import { background, personality } from "../server/background.js";
 import { context } from "../server/ask.js";
 
 // Fictional fixtures. Real biographical details belong in server configuration.
@@ -34,4 +34,34 @@ test("Missing or invalid configuration leaves the rest of Ask Rito usable", () =
     assert.deepEqual(background([user("Birthday and schooling?")], value), []);
     assert.match(background([user("your dog?")], value).join(" "), /Bono/);
   }
+});
+
+test("voice stays consistent while personal notes follow the current topic", () => {
+  const raw = JSON.stringify({
+    voice: "Use short replies",
+    "weekend|free time": "I paint on Sundays",
+    "plans|goals": "I want to learn pottery",
+  });
+  const settings = { RITO_PERSONALITY: raw };
+  const turns = [user("What do you do in your free-time?")];
+  assert.match(context(turns, settings).system, /I paint on Sundays/);
+  turns.push({ role: "assistant", content: "I paint." }, user("tell me more"));
+  assert.deepEqual(personality(turns, raw).notes, ["Use short replies", "I paint on Sundays"]);
+  turns.push(user("Any goals?"));
+  assert.deepEqual(personality(turns, raw).notes, ["Use short replies", "I want to learn pottery"]);
+  turns.push(user("Tell me about goalsetting tools"));
+  assert.deepEqual(personality(turns, raw).notes, ["Use short replies"]);
+  for (const malformed of ["", "{", "null", "[]", '{"voice":4,"plans":false}']) {
+    assert.deepEqual(personality([user("plans")], malformed).notes, []);
+  }
+});
+
+test("specific first-person replies are kept verbatim and scoped to the current question", () => {
+  const raw = JSON.stringify({ replies: { "painting|art class": "I paint on Sundays." } });
+  const turns = [user("Tell me about your art class.")];
+  assert.equal(personality(turns, raw).reply, "I paint on Sundays.");
+  turns.push({ role: "assistant", content: "I paint on Sundays." }, user("Why?"));
+  assert.equal(personality(turns, raw).reply, null);
+  assert.deepEqual(personality(turns, raw).notes, ["I paint on Sundays."]);
+  assert.equal(personality([user("Is this a repainting job?")], raw).reply, null);
 });

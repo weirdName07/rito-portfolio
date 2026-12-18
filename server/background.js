@@ -45,3 +45,39 @@ export function background(messages, raw, now = new Date()) {
   }
   return facts;
 }
+
+// Each configurable topic has pipe-separated phrases. No user-generated regexes.
+const normalize = text => text.toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim();
+
+function topicNotes(config, line) {
+  if (!config || typeof config !== "object" || Array.isArray(config)) return [];
+  return Object.entries(config)
+    .filter(([key, value]) => key !== "voice" && typeof value === "string" && value.trim()
+      && key.split("|").map(normalize).some(phrase => phrase && (" " + line + " ").includes(" " + phrase + " ")))
+    .map(([, value]) => value);
+}
+
+export function personality(messages, raw) {
+  const empty = { notes: [], reply: null };
+  if (!raw) return empty;
+  let topics;
+  try {
+    topics = JSON.parse(raw);
+  } catch {
+    return empty;
+  }
+  if (!topics || typeof topics !== "object" || Array.isArray(topics)) return empty;
+
+  const turns = messages.filter(m => m.role === "user").slice(-2).map(m => normalize(m.content));
+  const last = turns.at(-1) || "";
+  const followUp = turns.length > 1 && /^(why|how so|tell me more|and|what about|what else|really|elaborate|does he|did you|what do you mean)\b/.test(last);
+  const previous = turns.at(-2) || "";
+  const style = typeof topics.voice === "string" ? [topics.voice] : [];
+  let selected = topicNotes(topics, last);
+  const replies = topicNotes(topics.replies, last);
+  const reply = replies.length === 1 && messages.at(-2)?.content !== replies[0] ? replies[0] : null;
+  if (!selected.length && !replies.length && followUp) {
+    selected = [...topicNotes(topics.replies, previous), ...topicNotes(topics, previous)];
+  }
+  return { notes: [...style, ...replies, ...selected.slice(0, 3)], reply };
+}
