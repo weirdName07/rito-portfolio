@@ -1,3 +1,7 @@
+import { env } from "node:process";
+import { news } from "../server/world.js";
+import economies from "../server/economies.json" with { type:"json" };
+import { ask } from "../server/ask.js";
 import { allowed } from "../server/limits.js";
 import { studio } from "../server/studio.js";
 import { musicKey, playerCookie, streamTrack } from "../server/stream.js";
@@ -15,7 +19,7 @@ const json = (data, status = 200, headers = {}) =>
 export default {
   async fetch(request) {
     const params = new URL(request.url).searchParams;
-    const view = request.method === "POST" && params.get("view") !== "issue" ? "terminal" : params.get("view");
+    const view = request.method === "POST" && !["issue","ask"].includes(params.get("view")) ? "terminal" : params.get("view");
     if (!allowed(request, view)) return json({ error: "Try again in a minute." }, 429, { "Retry-After": "60" });
     if (request.method === "POST" && view === "issue") {
       const kind = params.get("kind");
@@ -26,6 +30,8 @@ export default {
       return new Response(null, { status: 204 });
     }
     if (request.method === "GET") {
+      if (view === "world") return json(economies);
+      if (view === "news") return json(await news());
       if (view === "preview") return json(await linkPreview(params.get("site")));
       if (view === "studio") return json(studio);
       if (view === "finder") return json({ locations, studies });
@@ -53,15 +59,16 @@ export default {
     if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
       return json({ error: "Expected JSON" }, 415);
     }
+    const limit = view === "ask" ? 24576 : MAX_BYTES;
     const tooLarge = () => json({ error: "Request too large" }, 413);
-    if (Number(request.headers.get("content-length")) > MAX_BYTES) return tooLarge();
+    if (Number(request.headers.get("content-length")) > limit) return tooLarge();
 
     let body;
     try {
-      const bytes = new Uint8Array(MAX_BYTES);
+      const bytes = new Uint8Array(limit);
       let length = 0;
       for await (const chunk of request.body) {
-        if (length + chunk.length > MAX_BYTES) return tooLarge();
+        if (length + chunk.length > limit) return tooLarge();
         bytes.set(chunk, length);
         length += chunk.length;
       }
@@ -70,6 +77,7 @@ export default {
       return json({ error: "Invalid JSON" }, 400);
     }
 
+    if (view === "ask") return env.VERCEL ? json({error:"Local review only"},403) : ask(request, body);
     const { command, cwd = "/" } = body ?? {};
     if (typeof command !== "string" || !command.trim() || command.length > 256 ||
         typeof cwd !== "string" || cwd.length > 128 || /[\p{Cc}]/u.test(command + cwd)) {

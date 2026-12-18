@@ -6,6 +6,9 @@ import Desktop from "./components/Desktop";
 import usePreferences from "./store/preferences";
 
 const apps = {
+  arcade: lazy(() => import("#windows/Arcade")),
+  world: lazy(() => import("#windows/World")),
+  slack: lazy(() => import("#windows/Slack")),
   studio: lazy(() => import("#windows/Studio")),
   journal: lazy(() => import("#windows/Journal")),
   note: lazy(() => import("#windows/Note")),
@@ -57,6 +60,7 @@ function DesktopWindow({ name }) {
 }
 
 export default function App() {
+  const [quiet,tidy] = useState(false);
   const [panel, setPanel] = useState(null);
   const { wallpaper, dark } = usePreferences();
   const active = useWindowStore(frontWindow);
@@ -67,7 +71,8 @@ export default function App() {
       if (event.defaultPrevented) return;
       const key = event.key.toLowerCase();
       const store = useWindowStore.getState();
-      if (!panel && event.altKey && event.code === "Backquote") {
+      if (!panel && event.altKey && event.code==="KeyP"){ event.preventDefault(); tidy(on=>!on); }
+      else if (!panel && event.altKey && event.code === "Backquote") {
         const ids = Object.keys(store.windows).filter(id => store.windows[id].isOpen)
           .sort((a,b) => store.windows[a].zIndex - store.windows[b].zIndex);
         if (ids.length) store.openWindow(ids[0]);
@@ -93,7 +98,7 @@ export default function App() {
   }, [panel, active]);
 
   return (
-    <main data-wallpaper={wallpaper} data-dark={dark}
+    <main data-quiet={quiet} data-wallpaper={wallpaper} data-dark={dark}
       onContextMenu={event => {
         if (window.innerWidth < 640) return;
         if (event.target.closest(".app-window,button,a,input,.panel")) return;

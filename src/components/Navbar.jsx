@@ -47,7 +47,7 @@ export default function Navbar({ toggle, music }) {
       <button aria-label="Spotlight" onClick={() => toggle("search")}><Search size={17} /></button>
       <button className="nav-link" aria-label="Profile" onClick={() => open("about")}><UserCircle size={17} /></button>
       <button aria-label="Control Center" onClick={() => toggle("controls")}><SlidersHorizontal size={17} /></button>
-      <time>{now.format("ddd MMM D  h:mm A")}</time>
+      <button aria-label="Notification Center" onClick={()=>toggle("alerts")}><time>{now.format("ddd MMM D  h:mm A")}</time></button>
     </nav>
     </>
   );

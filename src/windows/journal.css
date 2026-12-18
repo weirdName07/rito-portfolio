@@ -11,3 +11,5 @@
 .shelf i { width:45%; aspect-ratio:1; border-radius:50%; background:repeating-radial-gradient(ellipse at 25% 25%,currentColor 0 1px,transparent 2px 4px); }
 .shelf button+button i { border-radius:0; transform:rotate(45deg); }
 .shelf em { font:normal clamp(10px,2cqw,13px) Georgia,serif; }
+
+.garden-event{display:flow-root}.garden-event button{float:right;margin:5px 0 8px 12px}.garden-event img{width:94px;height:106px;object-fit:cover;border-radius:12px}

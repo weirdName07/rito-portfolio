@@ -12,6 +12,7 @@ function Photos() {
   const [album, changeAlbum] = useState("photos");
   const [index, setIndex] = useState(null);
   const photos = album === "photos" ? library : view.data?.scenes;
+  const wheel=useRef(0);
   const touch = useRef(0);
   const shift = amount => setIndex(i => (i + amount + photos.length) % photos.length);
 
@@ -29,7 +30,7 @@ function Photos() {
           </button>)}
         </div></>
       ) : (
-        <div className="viewer" onTouchStart={event => { touch.current = event.touches[0].clientX; }}
+        <div className="viewer" onWheel={e=>{if(Math.abs(e.deltaX)>24 && Math.abs(e.deltaX)>Math.abs(e.deltaY) && Date.now()-(wheel.current||0)>450){wheel.current=Date.now();shift(e.deltaX>0?1:-1);}}} onTouchStart={event => { touch.current = event.touches[0].clientX; }}
           onTouchEnd={event => {
             const delta = event.changedTouches[0].clientX - touch.current;
             if (Math.abs(delta) > 55) shift(delta < 0 ? 1 : -1);

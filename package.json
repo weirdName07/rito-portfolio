@@ -19,18 +19,22 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
     "clsx": "^2.1.1",
+    "d3-geo": "^3.1.2",
     "dayjs": "^1.11.19",
     "gsap": "^3.13.0",
     "htmlparser2": "^12.0.0",
     "immer": "^10.2.0",
     "ipaddr.js": "^2.5.0",
     "lucide-react": "^0.554.0",
+    "papaparse": "^5.7.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-pdf": "^10.2.0",
     "react-tooltip": "^5.30.0",
     "sql.js": "^1.17.0",
     "tailwindcss": "^4.1.17",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
     "zustand": "^5.0.8"
   },
   "devDependencies": {
@@ -43,6 +47,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "i18n-iso-countries": "^7.14.0",
     "sharp": "^0.35.6",
     "vite": "^7.2.4"
   }

@@ -1,3 +1,4 @@
+import Activity, { Intro } from "./Activity";
 import Widgets from "./Widgets";
 import Mission from "./Mission";
 import { HomeIndicator, AppSwitcher } from "./Phone";
@@ -58,11 +59,20 @@ function Spotlight({ dismiss }) {
 function PhoneHome({ toggle }) {
   const { openWindow, windows } = useWindowStore();
   const today = dayjs();
+  const {order=["photos","about","terminal","note","studio","journal","slack","world"],change}=usePreferences();
+  const [edit,editing]=useState(false);
+  const [first,select]=useState(null);
+  function launch(id) {
+    if(!edit || !order.includes(id)) return openWindow(id);
+    if(!first) return select(id);
+    change({order:order.map(key=>key===first?id:key===id?first:key)});
+    select(null);
+  }
   const recent = ["txtfile", "imgfile"].filter(id => windows[id].isOpen);
   const icon = id => (
-    <button key={id} aria-label={applications[id][0]} onClick={() => openWindow(id)} data-id={id}>
+    <button key={id} aria-label={applications[id][0]} onClick={() => launch(id)} data-id={id} data-selected={first===id}>
       <img src={"/images/" + applications[id][1]} alt="" />
-      <span>{({txtfile:"Text",imgfile:"Preview",photos:"Photos",about:"Rito",note:"Notes",journal:"Journal"})[id] || applications[id][0]}</span>
+      <span>{({txtfile:"Text",imgfile:"Preview",photos:"Photos",about:"Rito",note:"Notes",journal:"Journal",world:"World"})[id] || applications[id][0]}</span>
     </button>
   );
 
@@ -75,9 +85,11 @@ function PhoneHome({ toggle }) {
           <strong>Projects</strong><ChevronRight size={17} /></button>
       </div>
       <div className="phone-grid">
-        {["photos", "about", "terminal", "note", "studio", "journal", ...recent].map(icon)}
+        {[...order,...recent].map(icon)}
       </div>
       <div className="phone-tools">
+        {edit && <small>Tap two app icons to swap them</small>}
+        <button className="phone-search" onClick={()=>{editing(!edit);select(null);}}>{edit?"Done":"Edit"}</button>
         {Object.values(windows).some(win => win.isOpen) && <button className="phone-search" onClick={() => toggle("switcher")}>Recent apps</button>}
         <button className="phone-search" onClick={() => toggle("search")}><Search size={15} /> Search</button>
       </div>
@@ -87,7 +99,7 @@ function PhoneHome({ toggle }) {
 }
 
 function Controls({ music, setPanel }) {
-  const { wallpaper, dark, change, widgets } = usePreferences();
+  const { wallpaper, dark, change, widgets, compact } = usePreferences();
   return (
     <div className="panel control-center">
       <h2>Control Center</h2>
@@ -101,9 +113,10 @@ function Controls({ music, setPanel }) {
         <button aria-pressed={widgets} className="widget-toggle" onClick={() => change({ widgets: !widgets })}><LayoutGrid /> Widgets</button>
         <button onClick={() => { useWindowStore.getState().openWindow("journal", { tab: "books" }); setPanel(null); }}><BookOpen /> Bookshelf</button>
       </div>
+      <div className="small-options"><button onClick={()=>setPanel("alerts")}>Notifications</button><button className="widget-toggle" onClick={()=>change({compact:!compact})}>{compact?"Expand widgets":"Compact widgets"}</button></div>
       <h3>Wallpaper</h3>
       <div className="swatches">
-        {["sunrise", "coast", "dusk", "forest", "auto"].map(name => (
+        {["sunrise", "coast", "dusk", "forest", "midnight", "auto"].map(name => (
           <button key={name} aria-pressed={wallpaper === name} onClick={() => change({ wallpaper: name })}>
             <span className={name} />{name[0].toUpperCase() + name.slice(1)}
           </button>
@@ -137,6 +150,7 @@ function Desktop({ panel, setPanel, toggle }) {
 
   return (
     <>
+      <Intro/>
       <Navbar toggle={toggle} music={music} />
       {widgets && <Widgets music={music} toggle={toggle} />}
       <div className="desktop-files">
@@ -149,15 +163,16 @@ function Desktop({ panel, setPanel, toggle }) {
       </div>
       <PhoneHome toggle={toggle} />
       <HomeIndicator toggle={toggle} />
-      {panel && <dialog ref={popup} className="popover" aria-label={panel === "mission" ? "Mission Control" : panel === "music" ? "Now playing" : panel === "switcher" ? "Recent apps" : panel === "lab" ? "Data Lab" : panel === "tour" ? "Project tour" : panel === "controls" ? "Control Center" : panel === "search" ? "Spotlight" : "Desktop menu"} onCancel={dismiss}
+      {panel && <dialog ref={popup} className="popover" aria-label={panel === "alerts" ? "Notification Center" : panel === "mission" ? "Mission Control" : panel === "music" ? "Now playing" : panel === "switcher" ? "Recent apps" : panel === "lab" ? "Data Lab" : panel === "tour" ? "Project tour" : panel === "controls" ? "Control Center" : panel === "search" ? "Spotlight" : "Desktop menu"} onCancel={dismiss}
         onClick={event => { if (event.target === popup.current && panel !== "lock") dismiss(); }}>
-        {panel === "mission" ? <Mission dismiss={dismiss} /> : panel === "music" ? <Player music={music} collapse={dismiss} /> : panel === "switcher" ? <AppSwitcher dismiss={dismiss} /> : ["lab", "tour"].includes(panel) ? <Explore panel={panel} setPanel={setPanel} /> :
+        {panel === "alerts" ? <Activity dismiss={dismiss} music={music}/> : panel === "mission" ? <Mission dismiss={dismiss} /> : panel === "music" ? <Player music={music} collapse={dismiss} /> : panel === "switcher" ? <AppSwitcher dismiss={dismiss} /> : ["lab", "tour"].includes(panel) ? <Explore panel={panel} setPanel={setPanel} /> :
           panel === "search" ? <Spotlight dismiss={dismiss} /> :
           panel === "controls" ? <Controls music={music} setPanel={setPanel} /> :
           panel === "lock" ? (
             <div className="lock-screen">
               <img src="/images/rito02.jpg" alt="" /><h2>Rito’s Portfolio</h2>
               <button onClick={dismiss}>Enter as guest <ChevronRight size={18} /></button>
+              {music.track && <Player music={music}/>}
             </div>
           ) : (
             <div className="panel desktop-menu" style={typeof panel === "object" ? {

@@ -1,0 +1,119 @@
+#world .window-header {
+  background: #0a182b;
+  color: white;
+  border-color: #ffffff20;
+}
+.geo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 33%;
+  background: #071322;
+  color: #d9e6f6;
+  flex: 1;
+  min-height: 0;
+  font-size: 13px;
+}
+.geo section,
+.geo aside {
+  overflow: auto;
+  padding: 20px;
+}
+.geo section {
+  background: radial-gradient(circle at 50% 46%, #17425c, transparent 67%);
+  text-align: center;
+}
+.geo canvas {
+  touch-action: none;
+  display: block;
+  width: min(100%, 54vh);
+  margin: auto;
+  filter: drop-shadow(0 0 14px #33ccff1f);
+}
+.geo section p,
+.geo time,
+.geo aside > div:not(.take) {
+  font-size: 11px;
+  color: #a2b6ce;
+}
+.geo em,
+.geo article button {
+  color: #ffbf72;
+  font-style: normal;
+}
+.geo label {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  align-items: center;
+  margin: 8px 0;
+}
+.geo select {
+  background: #102944;
+  color: white;
+  padding: 7px;
+  border-radius: 7px;
+  max-width: 100%;
+}
+.geo aside select {
+  width: 100%;
+  font-size: 17px;
+  margin: 8px 0;
+}
+.geo small {
+  display: block;
+  letter-spacing: 1.6px;
+  font-weight: 600;
+  color: #75efde;
+  font-size: 10px;
+}
+.geo aside {
+  border-left: 1px solid #ffffff1c;
+  background: #0c1c30;
+}
+.geo aside p {
+  margin: 6px 0;
+  color: #b1c4da;
+}
+.geo aside p b {
+  float: right;
+  color: white;
+}
+.geo .take {
+  padding: 15px;
+  margin: 18px 0;
+  background: #143047;
+  border-radius: 12px;
+  line-height: 1.6;
+}
+.geo .take small {
+  margin-bottom: 6px;
+}
+.geo a {
+  color: #8ed1ff;
+  font-size: 12px;
+}
+.geo article {
+  padding: 12px 0;
+  border-bottom: 1px solid #ffffff24;
+}
+.geo article a {
+  display: block;
+  color: white;
+  font-size: 14px;
+  margin: 3px 0;
+}
+.geo a:hover {
+  text-decoration: underline;
+}
+@container (max-width:750px) {
+  .geo {
+    display: block;
+    overflow: auto;
+  }
+  .geo section,
+  .geo aside {
+    overflow: visible;
+  }
+  .geo canvas {
+    width: min(100%, 320px);
+  }
+}

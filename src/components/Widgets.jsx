@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarDays, Pause, Play, Images } from "lucide-react";
 import useWindowStore from "#store/window";
+import usePreferences from "#store/preferences";
 import Spectrum from "./Spectrum";
 import { openProject } from "../projects";
 import { usePortfolio } from "../hooks/usePortfolio";
@@ -42,8 +43,9 @@ export default function Widgets({ music, toggle }) {
     screen.addEventListener("change", update);
     return () => screen.removeEventListener("change", update);
   }, []);
+  const compact=usePreferences(state=>state.compact);
   if (!largeScreen) return null;
-  return <aside aria-label="Desktop widgets" className="widget-stack">
+  return <aside data-size={compact?"compact":"regular"} aria-label="Desktop widgets" className="widget-stack">
     <Calendar/>
     <ProjectWidget/>
     <button className="widget photo-widget" onClick={() => open("photos")}><Images size={15}/> My photos</button>

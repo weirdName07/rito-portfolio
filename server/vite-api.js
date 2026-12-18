@@ -8,7 +8,10 @@ function mount(server) {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname !== "/api/portfolio") return next();
     try {
+      const controller = new AbortController();
+      res.once('close', () => { if (!res.writableEnded) controller.abort(); });
       const request = new Request(url, {
+        signal: controller.signal,
         method: req.method,
         headers: req.headers,
         body: req.method === "POST" ? req : undefined,

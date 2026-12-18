@@ -27,14 +27,14 @@ const paths = [...directories, ...files.keys()].filter(path => path !== "/").sor
 const help = [
   "Browse     ls [-la] [path]   cd [path]   pwd   cat <file> ...",
   "Portfolio  about   projects   skills   contact   resume",
-  "Explore    sql   dashboard   books   now   tour\nSession    whoami   date   echo   history   clear   exit   help",
+  "Explore    slack   world   sql   dashboard   books   now   tour\nSession    whoami   date   echo   history   clear   exit   help",
   "Keys       Tab completes a name, ↑/↓ recall commands, Ctrl+L clears",
   "Try        cd projects   then   ls   then   cat cust<Tab>",
 ].join("\n");
 
 const commands = [
   "help", "ls", "cd", "pwd", "cat", "whoami", "date", "echo", "sudo",
-  "sql", "dashboard", "books", "now", "tour", "skills", "projects", "contact", "about", "resume", "history", "clear", "exit",
+  "slack", "world", "sql", "dashboard", "books", "now", "tour", "skills", "projects", "contact", "about", "resume", "history", "clear", "exit",
 ];
 
 export function welcome() {
@@ -85,7 +85,10 @@ export function runCommand(line, cwd = "/") {
     case "coffee": return ok("       (  )\n        )(\n      ┌────┐_\n      │    │ )\n      └────┘\n  One coffee for the curious analyst.");
     case "date": return ok(new Date().toUTCString());
     case "echo": return ok(args.join(" "));
+    case "arcade": return {...ok("Loading Data Snake…"), action:"arcade"};
+    case "slack": case "world": return {...ok("Opening " + cmd), action:cmd};
     case "sudo":
+      if(args.join(" ") === "hire rito") return {...ok("Offer pending. Opening the human resources department of one."),action:"contact"};
       if (args.join(" ") === "coffee") return ok("Permission granted. Double espresso deployed to production. ☕☕");
       return fail("guest is not in the sudoers file. This portfolio is read-only.");
     case "skills": return ok(skills);

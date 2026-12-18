@@ -1,4 +1,7 @@
 export const applications = {
+  arcade: ["Arcade","terminal.png"],
+  world: ["World Intelligence", "world.svg"],
+  slack: ["Ask Rito", "slack.svg"],
   studio: ["Data Studio", "studio.svg"],
   journal: ["Now & Books", "books.svg"],
   note: ["Sticky note", "note.svg"],
@@ -13,7 +16,7 @@ export const applications = {
   imgfile: ["Preview", "image.png"],
 };
 
-export const dockApps = ["finder", "safari", "photos", "contact", "terminal", "studio", "resume"];
+export const dockApps = ["finder", "safari", "photos", "contact", "terminal", "slack", "studio", "world", "resume"];
 export const navLinks = ["finder", "about", "contact", "resume"];
 export const INITIAL_Z_INDEX = 10;
 export const WINDOW_CONFIG = Object.fromEntries(Object.keys(applications).map(name =>
