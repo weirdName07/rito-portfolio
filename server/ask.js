@@ -1,3 +1,4 @@
+import { background } from "./background.js";
 import { transcript } from "./transcript.js";
 import { env } from "node:process";
 import { playlist } from "./music.js";
@@ -44,7 +45,7 @@ const tokens = (text) =>
       ) || [],
   );
 
-export function context(messages) {
+export function context(messages, settings = env) {
   const last = tokens(messages.at(-1).content);
   const earlier = tokens(
     messages
@@ -70,6 +71,7 @@ export function context(messages) {
     ...profile.timeline.map((job) => Object.values(job).join(" ")),
     "Reading " + profile.books.map((b) => b.title + " by " + b.by).join(" and "),
     "My dog is named Bono. There’s a photo of him in the Gallery.",
+    ...background(messages, settings.RITO_BACKGROUND),
     "Interests include music (Drake and Fred again..), AI and geopolitics.",
     profile.interests,
     ...Object.values(studies).map((s) => s.name + " (" + s.flow.join(", ") + ")"),
@@ -184,7 +186,7 @@ export async function ask(request, body, generate = fetch, settings = env, sendE
     await onComplete?.(text);
     return new Response(text, {headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});
   }
-  const { system, project } = context(messages);
+  const { system, project } = context(messages, settings);
   const groq = provider === "groq";
   const url = groq ? "https://api.groq.com/openai/v1/chat/completions" : "http://127.0.0.1:11434/api/chat";
   const config = groq

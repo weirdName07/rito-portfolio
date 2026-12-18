@@ -10,6 +10,10 @@ The function limits chat to 12 requests per minute per client per running instan
 
 Each request includes at most seven alternating turns. The model receives a short style guide and public portfolio details from [the server adapter](../server/ask.js). The adapter uses examples and selects relevant topics for each conversation. The app stores no conversation database. Optional emails contain only exchanges the visitor chooses to share. Saved messages live in memory while the window is open. Closing Slack clears the conversation. Groq receives the recent messages and public context when enabled. Simple greetings stay on the portfolio server. Press Stop to return the question to the composer. Do not paste personal or confidential information.
 
+### Ask Rito background
+
+Set `RITO_BACKGROUND` in the ignored `.env.local` and Vercel Production. Use one JSON object with `birth` (YYYY-MM-DD), `place`, `class10` and `class12` (school and grades as text). Paste the JSON without surrounding shell quotes into Vercel. Restart Vite after edits. The server calculates ages using Bengaluru time and includes relevant details in model requests. Visitors can ask for these details. Keep private facts out of this variable and use fictional data in tests.
+
 ### Optional email updates
 
 For delivery to the address in `server/profile.js`, set `RESEND_API_KEY` (sending only) and `CHAT_EMAIL_FROM` (a bare sender address on a verified Resend domain) as server secrets. Restart Vite or redeploy Production. Leave either variable unset to disable sharing. The Groq key is separate. Preview deployments keep email disabled.
