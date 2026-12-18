@@ -1,14 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ask } from "../server/ask.js";
-import { canShare } from "../server/transcript.js";
+import nodemailer from "nodemailer";
+import { canShare, gmailTransport } from "../server/transcript.js";
 import { profile } from "../server/profile.js";
 
 const settings = {
   VERCEL_ENV: "production",
   BOT_API_KEY: "test-chat",
-  RESEND_API_KEY: "test-email",
-  CHAT_EMAIL_FROM: "chat@example.org",
+  GMAIL_APP_PASSWORD: "aaaa bbbb cccc dddd",
+  CHAT_EMAIL_FROM: "example.sender@gmail.com",
 };
 const id = "e90fbced-a564-4ce8-abed-ea74c1234fff";
 const agreed = { consent: true, id };
@@ -28,6 +29,15 @@ test("transcript requires configured delivery and explicit consent for each turn
   assert.equal(canShare({}), false);
   assert.equal(canShare({ ...settings, VERCEL_ENV: "preview" }), false);
   assert.equal(canShare(settings), true);
+  assert.equal(canShare({ ...settings, GMAIL_APP_PASSWORD: "bad" }), false);
+  assert.equal(canShare({ ...settings, CHAT_EMAIL_FROM: "other@example.org" }), false);
+  assert.equal(canShare({ ...settings, CHAT_EMAIL_FROM: "a@gmail.com\nBcc: b@gmail.com" }), false);
+  const transport = gmailTransport(settings);
+  assert.equal(transport.options.host, "smtp.gmail.com");
+  assert.equal(transport.options.secure, true);
+  assert.equal(transport.options.port, 465);
+  assert.equal(transport.options.auth.pass, "aaaabbbbccccdddd");
+  transport.close();
   let attempts = 0;
   for (const share of [undefined, { id }, { id, consent: false }, { ...agreed, id: id + "\nBcc: invalid" }]) {
     const res = await ask(request(), { messages, share }, generate, settings, () => attempts++);
@@ -42,21 +52,26 @@ test("transcript requires configured delivery and explicit consent for each turn
 
 test("emails group completed turns and exclude history and private model content", async () => {
   const sent = [];
-  const send = async (url, options) => {
-    sent.push({ url, options });
-    return new Response("{}");
-  };
+  const send = async message => sent.push(message);
   for (const turns of [messages, [{ role: "user", content: "hey" }]]) {
-    const res = await ask(request(), { messages: turns, share: agreed }, generate, settings, send);
+    const share = { ...agreed, first: sent.length === 0 };
+    const res = await ask(request(), { messages: turns, share }, generate, settings, send);
     await res.text();
   }
   assert.equal(sent.length, 2);
-  assert.equal(sent[0].url, "https://api.resend.com/emails");
-  assert.equal(sent[0].options.headers.Authorization, "Bearer test-email");
-  const [first, second] = sent.map(item => JSON.parse(item.options.body));
-  assert.deepEqual(first.to, [profile.email]);
+  const [first, second] = sent;
+  assert.equal(first.to, profile.email);
+  assert.equal(first.from.address, settings.CHAT_EMAIL_FROM);
   assert.equal(first.subject, second.subject);
-  assert.equal(first.headers.References, second.headers.References);
+  assert.equal(first.messageId, second.references);
+  assert.equal(first.messageId, second.inReplyTo);
+  assert.ok(first.messageId.includes(id));
+  const offline = nodemailer.createTransport({ streamTransport: true, buffer: true });
+  const mime = (await offline.sendMail(second)).message.toString();
+  assert.ok(mime.includes("References: " + first.messageId));
+  assert.ok(mime.includes("In-Reply-To: " + first.messageId));
+  assert.ok(mime.includes("To: " + profile.email));
+  assert.doesNotMatch(mime, /aaaabbbbccccdddd|test-chat|Bono/);
   assert.match(first.text, /dog\?[\s\S]*Bono/);
   assert.doesNotMatch(first.text, /earlier|secret|test-chat|test-email/);
   assert.doesNotMatch(second.text, /Bono/);

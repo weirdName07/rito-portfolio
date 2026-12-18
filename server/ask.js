@@ -153,7 +153,7 @@ function replyText(body, groq, onComplete) {
   ).pipeThrough(new TextEncoderStream());
 }
 
-export async function ask(request, body, generate = fetch, settings = env, sendEmail = fetch) {
+export async function ask(request, body, generate = fetch, settings = env, sendEmail) {
   const provider = chatProvider(request, settings);
   const origin = request.headers.get("origin");
   if (

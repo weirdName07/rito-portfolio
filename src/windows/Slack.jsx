@@ -88,7 +88,7 @@ function Slack() {
   const [drawer, show] = useState(false);
   const [query, search] = useState("");
   const [text, edit] = useState("");
-  const [shareId, setShareId] = useState("");
+  const [share, setShare] = useState(null);
   const [entries, write] = useState([]);
   const [reply, stream] = useState(null);
   const [problem, report] = useState("");
@@ -139,7 +139,7 @@ function Slack() {
         signal: control.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...(shareId && data?.sharing ? { share: { consent: true, id: shareId } } : {}),
+          ...(share && data?.sharing ? { share } : {}),
           messages: next
             .slice(-7)
             .map(({ role, content }) => ({ role, content: content.slice(0, role === "user" ? 600 : 1200) })),
@@ -160,6 +160,7 @@ function Slack() {
         if (request.current === control) stream(answer);
       }
       if (!answer.trim()) throw Error("Empty response. Please retry.");
+      if (request.current === control && share?.first) setShare({ ...share, first: false });
       if (request.current === control)
         write([
           ...next,
@@ -284,7 +285,7 @@ function Slack() {
               <button
                 onClick={() => {
                   stop();
-                  setShareId("");
+                  setShare(null);
                   write([]);
                   mark([]);
                   edit("");
@@ -357,10 +358,10 @@ function Slack() {
             <div className="dm-composer">
               {data?.sharing && (
                 <label className="dm-share">
-                  <input type="checkbox" checked={!!shareId} disabled={pending}
-                    onChange={event => setShareId(event.target.checked ? crypto.randomUUID() : "")} />
-                  <span>Email Rito each new message and AI reply via Resend
-                    {shareId && <small>Uncheck to stop. Clearing the chat won’t delete emails already sent.</small>}
+                  <input type="checkbox" checked={!!share} disabled={pending}
+                    onChange={event => setShare(event.target.checked ? { consent: true, id: crypto.randomUUID(), first: true } : null)} />
+                  <span>Email Rito each new message and AI reply via Gmail
+                    {share && <small>Uncheck to stop. Clearing the chat won’t delete emails already sent.</small>}
                   </span>
                 </label>
               )}

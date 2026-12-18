@@ -64,7 +64,7 @@ For Vercel, add `PORTFOLIO_MUSIC_KEY` with the value from `.env.local` as a serv
 
 Set `BOT_API_KEY` as a server secret in Vercel Production, then deploy. The portfolio function uses Groq with `openai/gpt-oss-20b`. To test Groq on localhost, add the same variable to the ignored `.env.local` and restart Vite. Without it, localhost uses Ollama. Never prefix this key with `VITE_`. See [workspace testing](docs/workspace.md) for privacy and fallback behavior.
 
-For optional visitor-approved conversation emails, configure `RESEND_API_KEY` and `CHAT_EMAIL_FROM` as described in [email setup](docs/workspace.md#optional-email-updates). Sharing starts off for every conversation.
+For optional visitor-approved conversation emails, configure `GMAIL_APP_PASSWORD` and `CHAT_EMAIL_FROM` as described in [email setup](docs/workspace.md#optional-email-updates). Sharing starts off for every conversation.
 
 ## Verification and delivery
 

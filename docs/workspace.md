@@ -16,9 +16,16 @@ Set `RITO_BACKGROUND` in the ignored `.env.local` and Vercel Production. Use one
 
 ### Optional email updates
 
-For delivery to the address in `server/profile.js`, set `RESEND_API_KEY` (sending only) and `CHAT_EMAIL_FROM` (a bare sender address on a verified Resend domain) as server secrets. Restart Vite or redeploy Production. Leave either variable unset to disable sharing. The Groq key is separate. Preview deployments keep email disabled.
+Use a dedicated Gmail account to send opt-in updates to the address in `server/profile.js`. Enable 2-Step Verification on that account and [generate a Google app password](https://myaccount.google.com/apppasswords). Keep the regular Google account password out of this project.
 
-Visitors can opt in from the composer. Each completed exchange while checked, including a greeting, generates one plain-text email through Resend. The subject and References header group the conversation where supported. Unchecking ends that group. Clearing or closing the chat resets consent. Past emails remain in the inbox. Avoid sending confidential details.
+Set these server-only variables in the ignored `.env.local` and in the Vercel project’s Production environment.
+
+- `CHAT_EMAIL_FROM` holds the dedicated sender address ending in `@gmail.com`.
+- `GMAIL_APP_PASSWORD` holds its 16-character app password. Spaces are stripped.
+
+Restart Vite after local edits. For an authentication check without sending mail, run `npm run check:mail`. Production changes take effect on the next deployment. Leave either variable unset to disable sharing. Preview deployments keep email disabled.
+
+Visitors can opt in from the composer. Gmail receives one plain-text message per completed exchange while checked, including greetings. The first message sets the thread ID. Follow-ups reference that message and reuse the subject. Unchecking ends that group. Clearing or closing the chat resets consent. Delivered mail remains in the inbox and sender’s Sent folder. Avoid sending confidential details.
 
 Delivery is best effort. An error or timeout logs only a generic warning or HTTP status. No automatic retry or message archive is kept by the app. For a release check, use non-sensitive test text and verify that unshared messages stay out of email.
 

@@ -133,6 +133,8 @@ test("sharing starts off, groups replies, stops on request and resets on clear",
   await ask(4);
   expect(requests[0].share).toBeUndefined();
   expect(requests[1].share.consent).toBe(true);
+  expect(requests[1].share.first).toBe(true);
+  expect(requests[2].share.first).toBe(false);
   expect(requests[2].share.id).toEqual(requests[1].share.id);
   expect(requests[3].share).toBeUndefined();
   await share.check();
