@@ -1,5 +1,6 @@
-public/music/*.mp3
-!public/music/night-shift.mp3
+**/*.mp3
+.private/
+.env*
 dist/
 test-results/
 playwright-report/

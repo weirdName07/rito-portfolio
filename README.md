@@ -42,9 +42,11 @@ Vite development and preview use the same handler as Vercel via [server/vite-api
 
 The portfolio loads silently. Use the menu bar or Control Center to start playback. Control Center also supports seeking, playlist navigation, volume and mute.
 
-Local development detects full tracks in `public/music/` named `wnba.mp3`, `hours-in-silence.mp3`, `3am-on-glenwood.mp3`, `delilah.mp3` and `adore-u.mp3`. Keep the development server local. Vite serves that folder directly, so avoid publishing the development URL or the raw public directory.
+The player requests the catalog at `/api/portfolio?view=music`. It receives a same-site session cookie and streams tracks through the portfolio function when a visitor starts playback. The endpoint supports seeking, blocks ordinary browser navigation and rejects cross-site requests. Visitors who can listen can still capture the audio.
 
-The production player is hidden until a public music source is configured. The private MP3s are ignored by Git, Vercel uploads and the build. For recordings cleared for public playback, configure `PORTFOLIO_MUSIC_BASE` on Vercel with the public HTTPS directory serving those filenames and supporting byte ranges.
+The server reads encrypted tracks from `server/audio`. Keep originals in `.private/music` and the server key in the ignored `.env.local`. To replace tracks, use the filenames from [the catalog](server/music.js) with an `.mp3` extension and run `node scripts/pack-music.js` with the original key. Never publish the key, add it to a client variable or put the originals in `public`.
+
+For Vercel, add `PORTFOLIO_MUSIC_KEY` with the value from `.env.local` as a server environment variable for the intended deployment, then redeploy. Only grant access to trusted builds. A fresh checkout without the key keeps the player hidden. Verify distribution rights before making audio available.
 
 ## Verification and delivery
 

@@ -2,10 +2,8 @@ import { cwd } from "node:process";
 import { cpSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 
-// Keep the private development library out of dist, even on a local build.
 export function includeAsset(path) {
-  return basename(path) !== ".DS_Store" &&
-    (extname(path).toLowerCase() !== ".mp3" || basename(path) === "night-shift.mp3");
+  return basename(path) !== ".DS_Store" && ![".mp3", ".enc"].includes(extname(path).toLowerCase());
 }
 
 export default {

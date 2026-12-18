@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { loadEnvFile } from 'node:process'
 import buildAssets from './server/build-assets.js'
 import siteMeta from './server/site-meta.js'
 import portfolioApi from './server/vite-api.js'
@@ -7,7 +9,10 @@ import tailwindcss from '@tailwindcss/vite'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
+if (existsSync(".env.local")) loadEnvFile(".env.local")
+
 export default defineConfig({
+  server: { fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.private/**", "**/*.mp3", "**/*.enc"] } },
   plugins: [siteMeta, portfolioApi, buildAssets, react(), tailwindcss()],
   resolve: {
     alias: {
