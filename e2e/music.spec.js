@@ -175,3 +175,17 @@ test("lock screen shares the player and recently played tracks stay on this devi
   await button(page, "Enter as guest").click();
   await expect(page.locator(".lock-screen")).toHaveCount(0);
 });
+
+test("island retains the live player while collapsing", async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await button(page,"Open music player").click();
+  await button(page,"Collapse player").waitFor();
+  const closing=await page.evaluate(()=>new Promise(resolve=>{
+    const pill=document.querySelector(".music-pill");
+    pill.querySelector('[aria-label="Collapse player"]').click();
+    requestAnimationFrame(()=>resolve(pill.isConnected && pill.getAnimations().some(a=>a.id==="panel-exit")));
+  }));
+  expect(closing).toBe(true);
+  await expect(page.locator(".music-pill")).toHaveCount(0);
+  await expect(button(page,"Open music player")).toBeVisible();
+});

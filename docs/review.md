@@ -15,6 +15,13 @@
 10. On a phone, tap the Dynamic Island before starting music. Check that it opens silently. Try Play, Previous, Next, Replay, Repeat, seeking and the queue. Collapse the player and confirm that the island responds to the audio. Reopen it and pause.
 11. Check the LinkedIn photo, profile details and link in Safari. Review the Now entries and both book notes before publishing.
 
+## Motion and phone checks
+
+- Overlap two windows. Minimize the front window and restore it. Immediately close the other window. Check that the latest animation remains above both windows and returns focus correctly.
+- Dismiss the music pill, Control Center and Spotlight by pressing Escape, tapping outside or using the relevant collapse control. Try switching between panels during the animation. Repeat with reduced motion enabled.
+- On a phone, open Lock screen from Control Center. Verify the wallpaper, clock, media buttons and swipe up. Tap the artwork to enlarge it. The camera shortcut opens the portfolio gallery. The light shortcut changes screen tint. The signal and battery icons are decorative.
+- In Ask Rito, send a wave, try a casual follow-up and ask who is responding. The pinned header identifies the AI. Standalone greetings use short local replies and other turns go to the configured model.
+
 ## Hosting checks
 
 Check that no MP3s or encrypted files appear in the static build. On a trusted deployment with the server key set, verify five tracks, seek past 30 seconds and check that opening a copied stream URL directly fails. Without the key, the player should be hidden. Verify the PDF redactions on the deployed preview.
